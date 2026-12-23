@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101316">
+  <title>上肢訓練工作台｜2026-12-22</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg:#101316; --panel:#191e22; --panel-2:#20262b; --ink:#f3f5f6;
+      --muted:#a8b1b8; --line:#343d43; --orange:#ff7a1a; --orange-soft:#422515;
+      --mint:#93e4c1; --danger:#ff8f83; --shadow:0 12px 32px rgba(0,0,0,.18);
+      font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; background:radial-gradient(circle at 90% -10%,#342117 0,transparent 25rem),var(--bg); color:var(--ink); font-size:16px; line-height:1.5; }
+    button,input,textarea,select { font:inherit; }
+    button { min-height:46px; border:1px solid transparent; border-radius:12px; padding:10px 15px; color:#17191b; background:var(--orange); font-weight:750; cursor:pointer; transition:transform .16s ease,background .16s ease,border-color .16s ease; }
+    button:hover { background:#ff9142; }
+    button:active { transform:scale(.98); }
+    button:focus-visible,input:focus-visible,textarea:focus-visible { outline:3px solid var(--mint); outline-offset:2px; }
+    button.secondary { color:var(--ink); background:#2b3339; border-color:#3b464e; }
+    button.secondary:hover { background:#35414a; }
+    button.green { color:#102019; background:var(--mint); }
+    a { color:#ffb16f; text-underline-offset:3px; }
+    main { width:min(100%,1000px); margin:0 auto; padding:16px 14px calc(44px + env(safe-area-inset-bottom)); }
+    .hero { position:relative; overflow:hidden; padding:24px 20px 20px; border:1px solid #54331e; border-radius:22px; background:linear-gradient(125deg,#271b14 0%,#1c2023 65%,#20252a 100%); box-shadow:var(--shadow); }
+    .hero:after { content:""; position:absolute; width:220px; height:220px; border:1px solid rgba(255,122,26,.22); border-radius:50%; right:-75px; top:-115px; box-shadow:0 0 0 25px rgba(255,122,26,.04),0 0 0 50px rgba(255,122,26,.03); pointer-events:none; }
+    .eyebrow { color:#ffb16f; font-size:.76rem; font-weight:800; letter-spacing:.16em; text-transform:uppercase; }
+    h1 { margin:7px 0 4px; font-size:clamp(1.8rem,6vw,2.65rem); letter-spacing:-.045em; line-height:1.1; }
+    h2 { margin:0; font-size:1.15rem; letter-spacing:-.015em; }
+    h3 { margin:0; font-size:1.08rem; }
+    p { margin:6px 0; }
+    .sub { color:#c4cbd0; }
+    .hero-meta { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+    .pill { display:inline-flex; align-items:center; min-height:30px; padding:4px 10px; border:1px solid #4a5359; border-radius:999px; color:#e4e9ec; background:#22282c; font-size:.83rem; }
+    .pill.orange { border-color:#74421f; color:#ffd1ac; background:#372317; }
+    .stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:12px 0; }
+    .stat { padding:13px 14px; border:1px solid var(--line); border-radius:16px; background:var(--panel); }
+    .stat strong { display:block; color:var(--orange); font-size:1.35rem; line-height:1.15; }
+    .stat span { display:block; margin-top:4px; color:var(--muted); font-size:.8rem; }
+    .panel { margin:12px 0; padding:17px; border:1px solid var(--line); border-radius:18px; background:var(--panel); box-shadow:var(--shadow); }
+    .section-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
+    .muted { color:var(--muted); }
+    .small { font-size:.87rem; }
+    .notice { border-color:#654321; background:linear-gradient(120deg,#281d15,#1b2023 65%); }
+    .notice p { color:#d9dfe2; }
+    .notice strong { color:#ffb16f; }
+    .flow { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-top:13px; }
+    .flow span { padding:9px 10px; border-radius:10px; color:#dfe4e7; background:#262d32; font-size:.85rem; }
+    .flow b { display:block; color:var(--orange); font-size:.74rem; letter-spacing:.08em; }
+    .field-label { display:block; margin:12px 0 5px; font-size:.9rem; font-weight:650; }
+    textarea,input { width:100%; min-height:46px; border:1px solid #465159; border-radius:11px; padding:10px 11px; background:#121619; color:var(--ink); }
+    textarea { min-height:72px; resize:vertical; }
+    input::placeholder,textarea::placeholder { color:#7f8a91; }
+    .workout-group { margin:12px 0; padding:15px; border:1px solid var(--line); border-radius:18px; background:var(--panel); box-shadow:var(--shadow); }
+    .group-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:13px; }
+    .group-title { display:flex; align-items:center; gap:10px; }
+    .group-letter { display:grid; width:38px; height:38px; place-items:center; border-radius:12px; color:#181b1d; background:var(--orange); font-weight:850; }
+    .group-rest { color:var(--muted); font-size:.8rem; text-align:right; }
+    .exercise { padding:13px 0 14px; border-top:1px solid #30383d; }
+    .exercise:first-of-type { border-top:0; }
+    .exercise-top { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+    .exercise-name { font-weight:760; font-size:1rem; }
+    .target { flex:none; padding:4px 8px; border:1px solid #55371f; border-radius:8px; color:#ffd0aa; background:#2b1e15; font-size:.8rem; font-weight:700; }
+    .exercise-note { margin:5px 0 10px; color:var(--muted); font-size:.88rem; }
+    .exercise-reference { display:flex; align-items:center; flex-wrap:wrap; gap:6px 10px; margin:0 0 12px; color:var(--muted); font-size:.83rem; }
+    .exercise-reference a { display:inline-flex; min-height:42px; align-items:center; gap:7px; padding:8px 12px; border:1px solid #ff9a4e; border-radius:11px; color:#17191b; background:var(--orange); font-weight:800; text-decoration:none; box-shadow:0 3px 10px rgba(255,122,26,.16); }
+    .exercise-reference a:hover { color:#111; background:#ff9142; text-decoration:underline; }
+    .set-list { display:grid; gap:8px; }
+    .set-row { display:grid; grid-template-columns:42px repeat(3,minmax(0,1fr)); gap:8px; align-items:center; padding:9px; border:1px solid #30393e; border-radius:13px; background:var(--panel-2); }
+    .set-row.is-done { border-color:#397157; background:#1b2a24; }
+    .set-check { width:42px; min-height:44px; display:flex; align-items:center; justify-content:center; }
+    .set-check input { width:22px; height:22px; min-height:22px; accent-color:var(--mint); }
+    .entry label { display:block; margin:0 0 3px; color:#aeb8be; font-size:.72rem; }
+    .entry input { min-height:44px; padding:8px; font-size:1rem; }
+    .done-label { color:var(--mint); font-size:.72rem; text-align:center; }
+    .timer-display { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:12px 14px; border-radius:14px; background:#111619; }
+    .timer-time { color:var(--mint); font-variant-numeric:tabular-nums; font-size:2rem; font-weight:780; letter-spacing:.04em; }
+    .timer-buttons,.actions { display:flex; flex-wrap:wrap; gap:8px; }
+    .timer-buttons { margin-top:10px; }
+    .timer-buttons button { min-height:44px; padding:8px 12px; }
+    .timer-preset[aria-pressed="true"] { color:#15191b; background:var(--mint); border-color:var(--mint); }
+    .progress-track { overflow:hidden; height:8px; margin-top:10px; border-radius:99px; background:#30383d; }
+    .progress-fill { width:0; height:100%; border-radius:inherit; background:linear-gradient(90deg,var(--orange),var(--mint)); transition:width .2s ease; }
+    .progress-copy { display:flex; justify-content:space-between; margin-top:5px; color:var(--muted); font-size:.82rem; }
+    .save-status { color:var(--mint); font-size:.82rem; }
+    .footer-note { padding:3px 5px 0; color:#8c989f; font-size:.8rem; }
+    .actions button { flex:1 1 150px; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    @media (max-width:600px) {
+      main { padding:9px 9px calc(36px + env(safe-area-inset-bottom)); }
+      .hero { padding:20px 16px 16px; border-radius:18px; }
+      .panel,.workout-group { padding:13px; border-radius:15px; }
+      .stats { gap:7px; }
+      .stat { padding:10px 9px; }
+      .stat strong { font-size:1.15rem; }
+      .stat span { font-size:.72rem; }
+      .flow { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .group-head { align-items:flex-start; }
+      .group-rest { max-width:47%; }
+    }
+    @media (max-width:380px) {
+      .set-row { grid-template-columns:34px repeat(3,minmax(0,1fr)); gap:5px; padding:7px 5px; }
+      .set-check { width:34px; }
+      .entry label { font-size:.68rem; }
+      .entry input { padding:7px 5px; }
+    }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition:none!important; } }
+  </style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <div class="eyebrow">Training log · upper body</div>
+    <h1>上肢訓練工作台</h1>
+    <p class="sub">2026 年 12 月 22 日　·　跟練來源 <a href="https://www.instagram.com/reel/DgyF03cI4v6/" target="_blank" rel="noopener noreferrer">Instagram Reel</a></p>
+    <div class="hero-meta"><span class="pill orange">一般組 · 不做超級組</span><span class="pill">重量單位 kg</span><span class="pill">熱身不計入</span></div>
+  </header>
+
+  <section class="stats" aria-label="課表摘要">
+    <div class="stat"><strong>22</strong><span>工作組</span></div>
+    <div class="stat"><strong>75–90</strong><span>預估分鐘</span></div>
+    <div class="stat"><strong id="progressStat">0 / 22</strong><span>已完成組數</span></div>
+  </section>
+
+  <section class="panel notice">
+    <div class="section-heading"><h2>本次安排</h2><span class="pill orange">保留原計劃</span></div>
+    <p>保留原影片主要動作、順序和組數。A2 改成可在 bench 旁完成的<strong>爆發式斜板伏地挺身</strong>，不必拿器材往返不同區域。</p>
+    <p>今天按一般組完成：一個動作做完全部工作組，再換下一個。爆發動作每下都要快，速度明顯下降就停下該組。</p>
+    <p class="small">每個動作卡都有原作者 Reel 入口，會開啟完整影片。片段秒數尚未核實，請按卡片上的動作名稱在影片中定位。</p>
+    <div class="flow"><span><b>A</b>胸推＋爆發推</span><span><b>B</b>Hang Clean Press</span><span><b>C</b>三個背部動作</span><span><b>D</b>二頭肌</span></div>
+  </section>
+
+  <section class="panel">
+    <div class="section-heading"><h2>開始前</h2><span class="save-status" id="saveStatus" aria-live="polite">紀錄會自動儲存在此瀏覽器</span></div>
+    <p class="muted small">先完成一般熱身和第一個動作的逐步加重熱身組。RIR 是「還能做幾下」的估計，例如 RIR 2 代表完成時大約還能再做 2 下。爆發式動作的 RIR 可留空。</p>
+    <label class="field-label" for="sessionNote">今日狀態與備註</label>
+    <textarea id="sessionNote" placeholder="睡眠、精神、器材等待或訓練感受"></textarea>
+    <div class="progress-track" role="progressbar" aria-label="完成工作組進度" aria-valuemin="0" aria-valuemax="22" aria-valuenow="0"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-copy"><span>訓練進度</span><span id="progressText">0 / 22 組完成</span></div>
+  </section>
+
+  <div id="workout" aria-label="今日訓練動作"></div>
+
+  <section class="panel">
+    <div class="section-heading"><h2>訓練總計時</h2><span class="muted small">記錄本次訓練經過時間</span></div>
+    <div class="timer-display"><span class="muted">訓練時間</span><strong class="timer-time" id="sessionTimerDisplay" aria-live="off">00:00:00</strong></div>
+    <p class="small muted" id="sessionTimerStatus">開始後會持續累計，重新開啟頁面也會接續計時。</p>
+    <div class="timer-buttons"><button type="button" id="sessionTimerToggle" class="green">開始訓練計時</button><button type="button" id="sessionTimerReset" class="secondary">重設訓練計時</button></div>
+  </section>
+
+  <section class="panel">
+    <div class="section-heading"><h2>休息倒數</h2><span class="muted small">可按動作建議選時間</span></div>
+    <div class="timer-display"><span class="muted">剩餘休息</span><strong class="timer-time" id="timerDisplay" aria-live="off">02:00</strong></div>
+    <p class="small muted" id="restTimerStatus" aria-live="polite">切換 app 或鎖屏後回來，會按實際經過時間校正。</p>
+    <div class="timer-buttons" aria-label="選擇休息時間">
+      <button type="button" class="secondary timer-preset" data-seconds="60" aria-pressed="false">60 秒</button>
+      <button type="button" class="secondary timer-preset" data-seconds="90" aria-pressed="false">90 秒</button>
+      <button type="button" class="secondary timer-preset" data-seconds="120" aria-pressed="true">120 秒</button>
+      <button type="button" class="secondary timer-preset" data-seconds="180" aria-pressed="false">180 秒</button>
+      <button type="button" id="timerToggle" class="green">開始</button>
+      <button type="button" id="timerReset" class="secondary">重設</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="section-heading"><h2>匯出訓練紀錄</h2></div>
+    <p class="muted small">完成後匯出 JSON 或 CSV，再把檔案傳回對話，我可以依記錄追蹤重量、次數和 RIR。輸入資料只保存在這個瀏覽器，除非你主動匯出分享。</p>
+    <div class="actions"><button type="button" id="exportJson">匯出 JSON</button><button type="button" id="exportCsv" class="green">匯出 CSV</button><button type="button" id="clearAll" class="secondary">清空今天輸入</button></div>
+  </section>
+  <p class="footer-note">重量記錄方式：啞鈴填每手重量；自體重動作可填 0、外加重量，或留空。RIR 越低代表越接近力竭。</p>
+</main>
+
+<script>
+  const SESSION_DATE = '2026-12-22';
+  const ORIGINAL_REEL_URL = 'https://www.instagram.com/reel/DgyF03cI4v6/';
+  const STORAGE_KEY = 'workout-2026-12-22-upper-body-v2';
+  const workout = [
+    { block:'A', title:'胸部推力', rest:'動作間照常休息', exercises:[
+      { id:'a1', name:'啞鈴平板胸推', target:'3 × 10–12', sets:3, reps:'10–12', rest:'每組休息 2–3 分鐘', note:'啞鈴填每手重量。控制下放，依當天狀態保留約 1–2 下。' },
+      { id:'a2', name:'爆發式斜板伏地挺身', target:'3 × 5–8', sets:3, reps:'5–8', rest:'每組休息 90–120 秒', note:'雙手放穩在 bench，身體保持一直線，向上快速推。推起速度明顯下降就停止，不必做到力竭。' }
+    ]},
+    { block:'B', title:'Hang Clean Press', rest:'每組休息 2–3 分鐘', exercises:[
+      { id:'b1', name:'Hang Clean Press', target:'3 × 10', sets:3, reps:'10', rest:'每組休息 2–3 分鐘', note:'沿用原動作。先確保場地和槓鈴路徑安全，動作穩定優先。' }
+    ]},
+    { block:'C', title:'背部拉力', rest:'逐項完成，不連做成循環', exercises:[
+      { id:'c1', name:'T-Bar Row', target:'3 × 8', sets:3, reps:'8', rest:'每組休息約 2 分鐘', note:'維持軀幹穩定，拉到可控制的位置，不用借力甩起。' },
+      { id:'c2', name:'Banded Row', target:'3 × 12', sets:3, reps:'12', rest:'每組休息 60–90 秒', note:'彈力帶固定穩妥，拉回時控制回程。若採單側做法，完成次數欄記每邊次數。' },
+      { id:'c3', name:'Pull-Up', target:'3 × 10', sets:3, reps:'10', rest:'每組休息約 2 分鐘', note:'每下保持可控制。若當天無法完成目標次數，記錄實際次數，不需硬湊。' }
+    ]},
+    { block:'D', title:'二頭肌', rest:'動作分開做', exercises:[
+      { id:'d1', name:'EZ-Bar Curl', target:'2 × 12–15', sets:2, reps:'12–15', rest:'每組休息 60–90 秒', note:'控制身體擺動，啞鈴或槓片重量以 kg 記錄。' },
+      { id:'d2', name:'Biceps Curl', target:'2 組力竭', sets:2, reps:'盡可能完成乾淨次數', rest:'每組休息 60–90 秒', note:'按原影片安排做到當組無法再完成標準動作。記下實際次數和重量。' }
+    ]}
+  ];
+  const totalSets = workout.reduce((sum,group)=>sum+group.exercises.reduce((n,ex)=>n+ex.sets,0),0);
+  const root = document.getElementById('workout');
+  function escapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function render() {
+    root.innerHTML = workout.map(group => `
+      <section class="workout-group" aria-labelledby="group-${group.block}">
+        <div class="group-head"><div class="group-title"><span class="group-letter" aria-hidden="true">${group.block}</span><h2 id="group-${group.block}">${group.title}</h2></div><span class="group-rest">${group.rest}</span></div>
+        ${group.exercises.map(ex => `
+          <article class="exercise" aria-labelledby="exercise-${ex.id}">
+            <div class="exercise-top"><h3 class="exercise-name" id="exercise-${ex.id}">${ex.name}</h3><span class="target">${ex.target}</span></div>
+            <p class="exercise-note">${ex.note} <strong>${ex.rest}</strong></p>
+            <div class="exercise-reference"><a href="${ORIGINAL_REEL_URL}" target="_blank" rel="noopener noreferrer" aria-label="開啟原作者完整 Reel，參考${escapeHtml(ex.name)}">▶ 看原作者示範</a><span>開啟完整 Reel，找「${escapeHtml(ex.name)}」</span></div>
+            <div class="set-list">
+              ${Array.from({length:ex.sets},(_,i)=>{
+                const setNo=i+1;
+                return `<div class="set-row" data-set-row="${ex.id}-${setNo}">
+                  <label class="set-check"><input type="checkbox" aria-label="${escapeHtml(ex.name)} 第 ${setNo} 組完成" data-id="${ex.id}" data-set="${setNo}" data-field="done"><span class="sr-only">完成第 ${setNo} 組</span></label>
+                  <div class="entry"><label for="${ex.id}-${setNo}-weight">第 ${setNo} 組 · kg</label><input id="${ex.id}-${setNo}-weight" inputmode="decimal" type="number" min="0" step="0.5" placeholder="重量" data-id="${ex.id}" data-set="${setNo}" data-field="weight"></div>
+                  <div class="entry"><label for="${ex.id}-${setNo}-reps">完成次數</label><input id="${ex.id}-${setNo}-reps" inputmode="numeric" type="number" min="0" step="1" placeholder="次數" data-id="${ex.id}" data-set="${setNo}" data-field="reps"></div>
+                  <div class="entry"><label for="${ex.id}-${setNo}-rir">RIR</label><input id="${ex.id}-${setNo}-rir" inputmode="numeric" type="number" min="0" max="10" step="1" placeholder="可留空" data-id="${ex.id}" data-set="${setNo}" data-field="rir"></div>
+                </div>`;
+              }).join('')}
+            </div>
+          </article>`).join('')}
+      </section>`).join('');
+    loadState();
+  }
+  function inputKey(el) { return `${el.dataset.id}-${el.dataset.set}-${el.dataset.field}`; }
+  function allInputs() { return [...document.querySelectorAll('[data-id][data-field]')]; }
+  function saveState() {
+    const state={ sessionNote:document.getElementById('sessionNote').value, inputs:{} };
+    allInputs().forEach(el=>state.inputs[inputKey(el)] = el.type==='checkbox' ? el.checked : el.value);
+    try { localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); document.getElementById('saveStatus').textContent='已自動儲存'; }
+    catch (_) { document.getElementById('saveStatus').textContent='此瀏覽器無法儲存，請及時匯出'; }
+    updateProgress();
+  }
+  function loadState() {
+    try {
+      const state=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');
+      document.getElementById('sessionNote').value=state.sessionNote||'';
+      allInputs().forEach(el=>{ const v=state.inputs?.[inputKey(el)]; if(el.type==='checkbox') el.checked=Boolean(v); else el.value=v??''; });
+    } catch (_) {}
+    updateProgress();
+  }
+  function updateProgress() {
+    const done=[...document.querySelectorAll('[data-field="done"]')].filter(el=>el.checked).length;
+    const pct=totalSets ? (done/totalSets)*100 : 0;
+    document.getElementById('progressStat').textContent=`${done} / ${totalSets}`;
+    document.getElementById('progressText').textContent=`${done} / ${totalSets} 組完成`;
+    document.getElementById('progressFill').style.width=`${pct}%`;
+    document.querySelector('[role="progressbar"]').setAttribute('aria-valuenow',String(done));
+    document.querySelectorAll('[data-set-row]').forEach(row=>row.classList.toggle('is-done',Boolean(row.querySelector('input[type="checkbox"]')?.checked)));
+  }
+  document.addEventListener('input',event=>{ if(event.target.matches('[data-id][data-field],#sessionNote')) saveState(); });
+  document.addEventListener('change',event=>{ if(event.target.matches('[data-id][data-field]')) saveState(); });
+  function collect() {
+    const rows=[];
+    workout.forEach(group=>group.exercises.forEach(ex=>{
+      for(let i=1;i<=ex.sets;i++) {
+        const get=field=>document.querySelector(`[data-id="${ex.id}"][data-set="${i}"][data-field="${field}"]`);
+        const done=get('done');
+        rows.push({date:SESSION_DATE,block:group.block,exercise:ex.name,set:i,target:ex.reps,weight_kg:get('weight')?.value??'',reps_completed:get('reps')?.value??'',rir:get('rir')?.value??'',completed:done?.checked??false});
+      }
+    }));
+    return {date:SESSION_DATE,source:'https://www.instagram.com/reel/DgyF03cI4v6/',unit:'kg',session_note:document.getElementById('sessionNote').value,session_duration_seconds:Math.floor(getSessionElapsedMs()/1000),rows};
+  }
+  function download(filename,contents,type) {
+    const blob=new Blob([contents],{type}); const url=URL.createObjectURL(blob); const link=document.createElement('a');
+    link.href=url; link.download=filename; document.body.appendChild(link); link.click(); link.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  document.getElementById('exportJson').addEventListener('click',()=>download(`${SESSION_DATE}-upper-body.json`,JSON.stringify(collect(),null,2),'application/json;charset=utf-8'));
+  document.getElementById('exportCsv').addEventListener('click',()=>{
+    const data=collect(), cols=['date','block','exercise','set','target','weight_kg','reps_completed','rir','completed','session_duration_seconds','session_note'];
+    const quote=value=>`"${String(value??'').replaceAll('"','""')}"`;
+    const lines=[cols.join(','),...data.rows.map(row=>cols.map(col=>quote(col==='session_note'?data.session_note:col==='session_duration_seconds'?data.session_duration_seconds:row[col])).join(','))];
+    download(`${SESSION_DATE}-upper-body.csv`,'\uFEFF'+lines.join('\n'),'text/csv;charset=utf-8');
+  });
+  document.getElementById('clearAll').addEventListener('click',()=>{
+    if(!confirm('確定清空今天全部訓練輸入？此動作無法復原。')) return;
+    localStorage.removeItem(STORAGE_KEY); allInputs().forEach(el=>{if(el.type==='checkbox') el.checked=false; else el.value='';});
+    document.getElementById('sessionNote').value=''; document.getElementById('saveStatus').textContent='已清空'; updateProgress();
+  });
+  const TIMER_STORAGE_KEY=`${STORAGE_KEY}-timers`;
+  const clockState={sessionElapsedMs:0,sessionStartedAt:null,restDurationSeconds:120,restRemainingSeconds:120,restEndsAt:null,restFinished:false};
+  try {
+    const saved=JSON.parse(localStorage.getItem(TIMER_STORAGE_KEY)||'{}');
+    clockState.sessionElapsedMs=Math.max(0,Number(saved.sessionElapsedMs)||0);
+    clockState.sessionStartedAt=Number.isFinite(Number(saved.sessionStartedAt))&&saved.sessionStartedAt!==null?Number(saved.sessionStartedAt):null;
+    clockState.restDurationSeconds=Math.max(1,Number(saved.restDurationSeconds)||120);
+    const savedRestRemaining=Number(saved.restRemainingSeconds);
+    clockState.restRemainingSeconds=Number.isFinite(savedRestRemaining)?Math.max(0,savedRestRemaining):clockState.restDurationSeconds;
+    clockState.restEndsAt=Number.isFinite(Number(saved.restEndsAt))&&saved.restEndsAt!==null?Number(saved.restEndsAt):null;
+    clockState.restFinished=Boolean(saved.restFinished);
+  } catch (_) {}
+  const restDisplay=document.getElementById('timerDisplay');
+  const restToggle=document.getElementById('timerToggle');
+  const sessionToggle=document.getElementById('sessionTimerToggle');
+  function saveClockState(){try{localStorage.setItem(TIMER_STORAGE_KEY,JSON.stringify(clockState));}catch(_){document.getElementById('restTimerStatus').textContent='瀏覽器未能儲存計時狀態，請保持頁面開啟。';}}
+  function getSessionElapsedMs(now=Date.now()){return Math.max(0,clockState.sessionElapsedMs+(clockState.sessionStartedAt===null?0:now-clockState.sessionStartedAt));}
+  function getRestRemainingSeconds(now=Date.now()){
+    if(clockState.restEndsAt===null) return clockState.restRemainingSeconds;
+    return Math.max(0,Math.ceil((clockState.restEndsAt-now)/1000));
+  }
+  function formatHms(totalSeconds){const seconds=Math.max(0,Math.floor(totalSeconds));return `${String(Math.floor(seconds/3600)).padStart(2,'0')}:${String(Math.floor(seconds%3600/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`;}
+  function formatMs(totalSeconds){const seconds=Math.max(0,Math.ceil(totalSeconds));return `${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`;}
+  function refreshTimers(){
+    const now=Date.now();
+    document.getElementById('sessionTimerDisplay').textContent=formatHms(getSessionElapsedMs(now)/1000);
+    const sessionRunning=clockState.sessionStartedAt!==null;
+    sessionToggle.textContent=sessionRunning?'暫停訓練計時':(clockState.sessionElapsedMs>0?'繼續訓練計時':'開始訓練計時');
+    document.getElementById('sessionTimerStatus').textContent=sessionRunning?'計時中。切換 app 或鎖屏後，回到頁面會補算經過時間。':(clockState.sessionElapsedMs>0?'訓練計時已暫停。':'尚未開始。');
+    const restRemaining=getRestRemainingSeconds(now);
+    if(clockState.restEndsAt!==null&&restRemaining===0){clockState.restEndsAt=null;clockState.restRemainingSeconds=0;clockState.restFinished=true;saveClockState();if(document.visibilityState==='visible'&&'vibrate' in navigator)navigator.vibrate(180);}
+    const currentRest=getRestRemainingSeconds(now);
+    restDisplay.textContent=formatMs(currentRest);
+    restToggle.textContent=clockState.restEndsAt!==null?'暫停':(currentRest===0?'重新開始':'開始');
+    document.querySelectorAll('.timer-preset').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.seconds)===clockState.restDurationSeconds)));
+    document.getElementById('restTimerStatus').textContent=clockState.restFinished?'休息時間已到。若頁面在背景，提示會在回到頁面時更新。':(clockState.restEndsAt!==null?'倒數中。背景可能延後畫面更新，回來時會依實際時間校正。':(currentRest===0?'倒數結束，按「重新開始」可再倒數。':'切換 app 或鎖屏後回來，會按實際經過時間校正。'));
+  }
+  document.querySelectorAll('.timer-preset').forEach(button=>button.addEventListener('click',()=>{
+    clockState.restDurationSeconds=Number(button.dataset.seconds);
+    clockState.restRemainingSeconds=clockState.restDurationSeconds;
+    clockState.restEndsAt=null;
+    clockState.restFinished=false;
+    saveClockState();refreshTimers();
+  }));
+  restToggle.addEventListener('click',()=>{
+    if(clockState.restEndsAt!==null){
+      clockState.restRemainingSeconds=getRestRemainingSeconds();clockState.restEndsAt=null;clockState.restFinished=false;
+    } else {
+      if(clockState.restRemainingSeconds<=0) clockState.restRemainingSeconds=clockState.restDurationSeconds;
+      clockState.restEndsAt=Date.now()+clockState.restRemainingSeconds*1000;clockState.restFinished=false;
+    }
+    saveClockState();refreshTimers();
+  });
+  document.getElementById('timerReset').addEventListener('click',()=>{
+    clockState.restEndsAt=null;clockState.restRemainingSeconds=clockState.restDurationSeconds;clockState.restFinished=false;saveClockState();refreshTimers();
+  });
+  sessionToggle.addEventListener('click',()=>{
+    if(clockState.sessionStartedAt!==null){clockState.sessionElapsedMs=getSessionElapsedMs();clockState.sessionStartedAt=null;}
+    else clockState.sessionStartedAt=Date.now();
+    saveClockState();refreshTimers();
+  });
+  document.getElementById('sessionTimerReset').addEventListener('click',()=>{
+    if(!confirm('重設本次訓練總計時？')) return;
+    clockState.sessionElapsedMs=0;clockState.sessionStartedAt=null;saveClockState();refreshTimers();
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveClockState();else refreshTimers();});
+  window.addEventListener('pagehide',saveClockState);
+  window.addEventListener('pageshow',refreshTimers);
+  render();refreshTimers();setInterval(refreshTimers,1000);
+</script>
+</body>
+</html>
