@@ -5,13 +5,409 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
   <meta name="color-scheme" content="light">
-  <title>健身跟練 · 本機 V2</title>
-  <link rel="stylesheet" href="assets/app.css">
-  <script defer src="assets/core.js"></script>
-  <script defer src="assets/store.js"></script>
-  <script defer src="assets/data.js"></script>
-  <script defer src="assets/seed.js"></script>
-  <script defer src="assets/app.js"></script>
+  <title>健身跟練 · V2</title>
+  <style>
+:root {
+  color-scheme: light;
+  --paper: #ffffff;
+  --ink: #101110;
+  --muted: #585c59;
+  --wash: #f4f5f3;
+  --line: #dcdedb;
+  --control: #838781;
+  --lime: #c4fb38;
+  --positive: #14633c;
+  --danger: #a11c18;
+  --warning: #fff1df;
+  --gutter: max(clamp(24px, 5vw, 88px), env(safe-area-inset-left), env(safe-area-inset-right));
+  --width: 1200px;
+  --bottom: env(safe-area-inset-bottom, 0px);
+  --nav: 0px;
+  font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-bottom: calc(var(--bottom) + var(--nav) + 24px);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body, h1, h2, h3, p, ol, ul { margin: 0; }
+h1, h2, h3, .history-title { line-height: 1.18; font-weight: 850; letter-spacing: -.035em; text-wrap: balance; }
+h1 { font-size: clamp(36px, 4vw, 56px); }
+h2 { font-size: clamp(22px, 2vw, 28px); }
+h3 { font-size: 22px; }
+p, h1, h2, h3, li, .history-info, button, summary { overflow-wrap: anywhere; }
+a { color: inherit; text-underline-offset: 4px; font-weight: 650; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button, a, select, summary, input[type=checkbox], .check { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+a, button, summary { transition: background-color .18s, color .18s, border-color .18s; }
+button, .button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: var(--ink); color: var(--paper); border: 1px solid transparent;
+  border-radius: 40px; padding: 11px 24px; min-height: 48px;
+  text-decoration: none; font-size: 15px; font-weight: 700; line-height: 1.35;
+}
+.secondary { color: var(--ink); border-color: var(--control); background: var(--paper); }
+button:disabled { cursor: default; opacity: .45; }
+button:active:not(:disabled), .button:active { transform: scale(.98); }
+:focus-visible { outline: 3px solid #205ad7; outline-offset: 4px; box-shadow: 0 0 0 4px white; }
+main:focus { outline: none; box-shadow: none; }
+.sr-only, .skip-link:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip-link:focus { position: fixed; z-index: 5; inset: 12px auto auto 12px; background: white; padding: 12px; }
+.icon, .main-nav svg {
+  flex: none; width: 20px; height: 20px; stroke: currentColor;
+  stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; fill: none;
+}
+.icon.play { fill: currentColor; width: 16px; height: 16px; }
+.small { font-size: 14px; line-height: 1.55; }
+.muted, .notice, .page-head p { color: var(--muted); }
+.row, .section-head, .page-head, .home-head, .training-head, .timer-inline, .set-title, .focus-meta, .exercise-index {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: space-between;
+}
+.row { justify-content: flex-start; }
+.spread { justify-content: space-between; }
+.stack { display: grid; align-content: start; gap: 20px; }
+.stack > *, .split > *, .field-grid > *, .focus-layout > *, .row > * { min-width: 0; }
+
+/* Navigation */
+.app-header {
+  min-height: 76px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  padding: env(safe-area-inset-top, 0px) max(var(--gutter), (100% - var(--width)) / 2) 0;
+  border-bottom: 1px solid var(--line);
+}
+.brand, .main-nav a, .save-state, .home-head time, .plan-index, .plan-meta, .plan-meta span, .plan-link,
+.section-head a, .history-link, .page-back, .focus-meta span { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+.brand { justify-self: start; min-height: 48px; font-size: 21px; letter-spacing: -.055em; font-weight: 850; }
+.main-nav { display: flex; align-self: stretch; gap: 36px; }
+.main-nav a { position: relative; color: var(--muted); font-size: 15px; min-height: 48px; }
+.main-nav svg { display: none; }
+.main-nav a[aria-current] { color: var(--ink); font-weight: 800; }
+.main-nav a[aria-current]::after { position: absolute; content: ""; inset: auto 0 -1px; height: 3px; background: currentColor; }
+.save-state { justify-self: end; font-size: 13px; color: var(--muted); }
+.save-state::before { content: ""; width: 7px; height: 7px; background: #259260; border-radius: 50%; }
+.save-state.unsafe { color: var(--danger); font-weight: 700; }
+.save-state.unsafe::before { background: currentColor; }
+main, .global-warning { width: min(var(--width), 100% - var(--gutter) * 2); margin-inline: auto; }
+main { padding-block: clamp(32px, 4vw, 56px) calc(var(--nav) + var(--bottom) + 40px); }
+main:not(.home) { max-width: 1040px; }
+.page-head, .home-head { margin-bottom: 32px; }
+.page-head p { margin-top: 12px; }
+.page-back { min-height: 44px; font-size: 14px; color: var(--muted); margin-bottom: 16px; }
+.page-back::before { content: ""; height: 8px; width: 8px; border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(45deg); margin-left: 3px; }
+main:has(> .page-back) { padding-top: 16px; }
+
+/* Workout covers */
+.home-head time { color: var(--muted); font-size: 15px; font-weight: 550; }
+.home-head .calendar { width: 18px; }
+.plan-grid, .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); }
+.plan-card {
+  isolation: isolate; position: relative; overflow: hidden; display: flex;
+  flex-direction: column; justify-content: space-between; align-items: flex-start;
+  gap: 64px; min-height: clamp(360px, 33.75vw, 450px);
+  padding: clamp(24px, 2.6vw, 40px); border-radius: 16px;
+  background: var(--ink); color: var(--paper);
+}
+.cover { display: block; object-fit: cover; background: var(--ink); }
+.plan-card .cover, .plan-card::before { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
+.plan-card .cover { object-position: 50% 35%; transition: transform .55s cubic-bezier(.2,.7,.3,1); }
+.plan-card::before {
+  content: ""; z-index: -1;
+  background: linear-gradient(180deg, rgba(0,0,0,.60), transparent 28%),
+              linear-gradient(110deg, rgba(0,0,0,.69), transparent 66%),
+              linear-gradient(0deg, rgba(0,0,0,.94), rgba(0,0,0,.61) 36%, transparent 72%);
+}
+.plan-index { text-shadow: 0 1px 5px #000; gap: 12px; font: 800 13px/1.2 "Helvetica Neue", Arial, sans-serif; letter-spacing: .13em; text-transform: uppercase; }
+.plan-index span { font: italic 900 20px/1 Arial, sans-serif; letter-spacing: -.045em; color: var(--lime); padding-right: 12px; border-right: 1px solid #ffffff80; }
+.plan-caption h2 { font-size: clamp(38px, 3.7vw, 56px); font-weight: 900; letter-spacing: -.045em; }
+.plan-meta { display: flex; gap: 0; flex-wrap: wrap; font-size: 15px; font-weight: 550; margin: 12px 0 24px; }
+.plan-meta .icon { width: 17px; height: 17px; }
+.plan-meta span + span::before { content: ""; width: 3px; height: 3px; border-radius: 50%; background: currentColor; margin-left: 9px; }
+.plan-actions, .data-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.plan-actions { gap: 24px; }
+.plan-actions button, .green { background: var(--lime); color: var(--ink); }
+.plan-link { min-height: 48px; font-size: 15px; }
+.arrow { transition: transform .2s; }
+.recent { margin-top: clamp(32px, 3vw, 48px); }
+.section-head { margin-bottom: 12px; }
+.section-head a { font-size: 14px; min-height: 44px; }
+.history-row {
+  display: flex; align-items: center; gap: 20px; font-weight: 450; text-decoration: none;
+  border-block: 1px solid var(--line); padding: 20px 0;
+}
+.history-row + .history-row { border-top: 0; }
+.history-row .cover { width: 88px; height: 68px; border-radius: 8px; }
+.history-info { flex: 1; min-width: 0; }
+.history-title { font-size: 20px; }
+.history-info p { margin-top: 6px; font-variant-numeric: tabular-nums; }
+.history-link { flex: none; font-size: 14px; font-weight: 700; padding-right: 4px; }
+.tag { background: var(--lime); font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 6px; }
+.tag.done { background: var(--wash); color: var(--muted); }
+.resume { margin-bottom: 28px; }
+.resume h2 { margin-bottom: 16px; }
+.notice { font-size: 14px; margin-top: 24px; }
+.notice a { color: var(--ink); margin-inline: 4px; }
+
+/* Details, forms and history */
+.panel, .empty { background: var(--wash); padding: clamp(20px, 3vw, 36px); border-radius: 14px; }
+.field-grid { display: grid; grid-template-columns: minmax(180px, 290px) 1fr; gap: 24px; align-items: end; }
+.detail-list { margin-top: 32px; }
+.detail-item, .record-block { padding-block: 28px; border-top: 1px solid var(--line); display: grid; gap: 10px; }
+.accent { font: italic 900 20px/1 Arial,sans-serif; letter-spacing: -.04em; background: var(--lime); padding: 2px 8px; }
+.dose { font-size: 18px; font-weight: 700; }
+.detail-source { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; font-weight: 650; }
+.record-block { margin-top: 24px; border-radius: 0; background: transparent; padding-inline: 0; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; text-align: left; white-space: nowrap; font-variant-numeric: tabular-nums; }
+th, td { padding: 12px; border-bottom: 1px solid var(--line); }
+thead { background: var(--wash); font-size: 14px; }
+label { display: block; font-size: 14px; font-weight: 650; }
+input:not([type=checkbox]), textarea, select {
+  display: block; width: 100%; max-width: 100%; min-width: 0; min-height: 48px;
+  border: 1px solid var(--control); border-radius: 8px; padding: 10px 12px;
+  margin-top: 6px; background: var(--paper); font-size: 16px; font-weight: 500;
+}
+input[type=date] { width: 100%; }
+input[type=file] { margin-bottom: 10px; }
+input::file-selector-button { border: 0; border-radius: 6px; padding: 8px 12px; cursor: pointer; }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; font-size: 15px; }
+textarea { min-height: 90px; resize: vertical; }
+input[aria-invalid=true] { border-color: var(--danger) !important; box-shadow: 0 0 0 1px var(--danger); }
+.field-error { color: var(--danger); font-size: 14px; margin-top: 8px; }
+.field-error:empty, #import-preview:empty { display: none; }
+.warning { background: var(--warning); border-left: 4px solid #c95b00; padding: 16px; }
+.global-warning { color: var(--danger); margin-top: 16px; }
+.toast {
+  position: fixed; max-width: calc(100% - 32px); width: max-content; left: 50%; transform: translateX(-50%); z-index: 5;
+  bottom: calc(var(--nav) + 16px + var(--bottom)); padding: 12px 20px; background: var(--ink); color: var(--paper);
+  border-radius: 10px; font-size: 14px; pointer-events: none;
+}
+
+/* Focused training */
+main.training-main { padding-block: 12px calc(var(--bottom) + 16px); }
+.training-head { display: grid; grid-template-columns: 1fr minmax(0,auto) 1fr; align-items: center; gap: 8px; margin: 0 0 16px; }
+.training-head .page-back { margin: 0; }
+.training-head h1 { text-align: center; font-size: clamp(18px, 2.2vw, 24px); }
+.text-button { justify-self: end; border: 0; background: transparent; color: var(--muted); padding: 8px 0; min-height: 44px; font-size: 14px; }
+.focus-layout { display: grid; grid-template-columns: minmax(0, 1fr) 270px; align-items: start; gap: 28px; }
+.focus-card { min-width: 0; }
+.exercise-index { color: var(--muted); font-weight: 650; font-size: 13px; letter-spacing: .045em; margin-bottom: 12px; }
+.focus-heading { font-size: clamp(34px, 5.3vw, 62px); overflow-wrap: anywhere; }
+.focus-meta { justify-content: flex-start; gap: 10px 22px; margin: 14px 0 20px; }
+.focus-dose { font-size: 20px; font-weight: 750; }
+.focus-meta > span { color: var(--muted); font-size: 15px; }
+.focus-meta .clock { width: 17px; }
+.hints { padding-block: 12px; border-block: 1px solid var(--line); margin: 16px 0; }
+summary { position: relative; min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 700; list-style: none; }
+summary::after { content: "+"; margin-left: auto; font-size: 22px; font-weight: 400; }
+details[open] > summary::after { content: "−"; }
+summary::-webkit-details-marker { display: none; }
+.hints > p, .last-results p { color: var(--muted); margin: 10px 0; }
+.hints > p a { color: var(--ink); }
+.last-results { background: var(--wash); padding: 16px; margin: 20px 0; border-radius: 10px; }
+.last-results > strong { font-size: 14px; }
+.last-results details { border-top: 1px solid var(--line); padding-top: 4px; }
+.last-results details p { margin-bottom: 4px; }
+.set-table { margin-top: 24px; }
+.set-row { padding: 16px 0; border-top: 1px solid var(--line); }
+.set-row.complete { border-left: 4px solid #19734b; padding-left: 12px; }
+.set-title { margin-bottom: 10px; }
+.set-title > strong { font-size: 18px; }
+.check { display: flex; gap: 9px; align-items: center; min-height: 48px; font-size: 14px; }
+.check input { width: 22px; height: 22px; accent-color: #176442; margin: 0; }
+.set-inputs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+.set-inputs label { display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; color: var(--muted); }
+.set-inputs input { font-size: 18px; font-variant-numeric: tabular-nums; color: var(--ink); }
+.record-hint { background: var(--wash); padding: 12px; margin-top: 14px; border-radius: 8px; }
+.exercise-notes { margin-top: 20px; }
+.training-footer { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; }
+.training-footer > button { width: 100%; min-height: 54px; }
+.focus-aside { position: sticky; top: 12px; display: grid; gap: 14px; min-width: 0; }
+.clock-panel, .outline-panel { border: 1px solid var(--line); border-radius: 12px; padding: 18px; background: var(--paper); }
+.timer-inline { align-items: flex-end; }
+.timer-inline > div { display: grid; }
+.timer-value { font: 800 clamp(29px, 4vw, 38px)/1.1 ui-monospace, "SFMono-Regular", Consolas, monospace; font-variant-numeric: tabular-nums; letter-spacing: -.055em; }
+.timer-inline button { padding-inline: 13px; min-height: 44px; font-size: 13px; }
+.budget { color: var(--muted); font-size: 13px; margin-top: 12px; }
+.outline-panel { padding: 14px 18px; }
+.outline-panel summary { justify-content: space-between; gap: 12px; }
+#progress-copy { color: var(--muted); font-size: 13px; }
+.outline-list { list-style: none; padding: 4px 0 10px; }
+.outline-list button { width: 100%; border: 0; background: transparent; color: var(--muted); justify-content: flex-start; text-align: left; padding: 10px 4px; min-height: 44px; border-radius: 6px; font-size: 14px; font-weight: 550; }
+.outline-list button[aria-current=step] { color: var(--ink); background: var(--wash); font-weight: 750; }
+.progress { background: var(--wash); border-radius: 4px; height: 5px; margin: 10px 0 2px; overflow: hidden; }
+.progress-fill { width: 0; background: var(--positive); height: 100%; transition: width .22s; }
+.rest-dock {
+  display: flex; justify-content: space-between; align-items: center; gap: 20px;
+  position: sticky; z-index: 3; bottom: calc(var(--bottom) + 12px); width: 100%;
+  margin: 22px auto 0; padding: 14px 18px; border: 1px solid var(--line); border-radius: 14px;
+  background: #fff; box-shadow: 0 8px 32px #10111019;
+}
+.rest-label { display: grid; }
+.rest-label .small { color: var(--muted); }
+.rest-label .timer-value { font-size: clamp(27px, 3vw, 34px); }
+.rest-controls { display: flex; align-items: center; gap: 9px; }
+.rest-controls select { width: 92px; margin: 0; min-height: 44px; }
+.rest-controls button { min-height: 44px; padding: 9px 14px; }
+
+html:has(.training-main) { scroll-padding-bottom: calc(124px + var(--bottom)); }
+.training-main ~ .toast { bottom: calc(106px + var(--bottom)); }
+.focus-aside:has(details[open]) { position: static; }
+@media (max-width: 900px) {
+  .split { grid-template-columns: minmax(0, 1fr); }
+  .plan-actions { gap: 12px; }
+  .plan-actions button { padding-inline: 16px; }
+  .plan-meta { font-size: 14px; }
+  .focus-layout { gap: 18px; grid-template-columns: minmax(0, 1fr) 230px; }
+  .set-inputs label { font-size: 13px; }
+}
+/* iPhone and narrow phone layouts */
+@media (max-width: 700px) {
+  :root { --gutter: 16px; --bottom: env(safe-area-inset-bottom, 0px); --nav: calc(62px + env(safe-area-inset-bottom, 0px)); }
+  body { font-size: 16px; padding-bottom: 0; }
+  .app-header { min-height: calc(58px + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) 16px 0; grid-template-columns: 1fr auto; }
+  .brand { font-size: 19px; gap: 8px; }
+  .brand svg { width: 35px; }
+/* Persistent mobile navigation */
+.main-nav {
+  position: fixed; z-index: 4; inset: auto 0 0; gap: 0;
+  display: grid; grid-template-columns: repeat(3,1fr);
+  padding: 5px 12px calc(5px + var(--bottom));
+  min-height: calc(60px + var(--bottom));
+  border-top: 1px solid var(--line); background: #fffffffa;
+  backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+}
+.main-nav a { position: relative; min-width: 0; display: grid; place-content: center; justify-items: center; gap: 2px; text-decoration: none; color: var(--muted); font-size: 12px; font-weight: 650; }
+.main-nav svg { display: block; width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.main-nav a[aria-current] { color: var(--ink); }
+.main-nav a[aria-current]::after { content: ""; position: absolute; inset: -5px auto auto 40%; background: var(--ink); height: 2px; width: 19%; }
+#storage-warning:not([hidden]) { margin-top: 16px; }
+
+
+  .save-state { max-width: 145px; text-align: right; font-size: 12px; line-height: 1.3; }
+  main { width: calc(100% - 32px); padding: 26px 0 calc(var(--nav) + 14px); }
+  main:not(.home) { width: calc(100% - 32px); padding-top: 20px; }
+  .home-head { align-items: baseline; margin-bottom: 22px; }
+  .home-head h1 { font-size: 36px; }
+  .home-head time { gap: 6px; max-width: 45%; text-align: right; font-size: 12px; }
+  .plan-grid, .split { grid-template-columns: 1fr; gap: 14px; }
+  .plan-card { min-width: 0; min-height: clamp(272px, 74vw, 380px); gap: 30px; padding: 20px; border-radius: 11px; }
+  .plan-card .cover { object-position: center 36%; }
+  .plan-card:nth-child(2) .cover { object-position: center 34%; }
+  .plan-caption h2 { font-size: clamp(34px, 9vw, 44px); }
+  .plan-meta { font-size: 13px; margin: 9px 0 16px; row-gap: 7px; }
+  .plan-meta span + span::before { margin-left: 7px; }
+  .plan-actions { gap: 20px; }
+  .plan-actions button { min-height: 48px; padding: 10px 17px; }
+  .plan-link { min-height: 48px; font-size: 14px; }
+  .resume { margin-bottom: 22px; }
+  .resume h2 { font-size: 20px; }
+  .history-row { gap: 12px; padding: 16px 0; }
+  .history-row .cover { width: 65px; height: 58px; }
+  .history-title { font-size: 16px; }
+  .history-info p { font-size: 12px; }
+  .history-info .row { gap: 6px; }
+  .history-link { font-size: 12px; gap: 3px; max-width: 78px; }
+  .history-link .arrow { width: 15px; }
+  .section-head h2 { font-size: 20px; }
+  .notice { margin-top: 20px; }
+  .page-head { align-items: flex-start; }
+  .page-head h1 { font-size: 38px; }
+  .page-head .button, .page-head button { flex: none; }
+  .page-back { margin-bottom: 10px; }
+  .plan-intro { gap: 16px; }
+  .plan-intro > .row { align-items: flex-start; }
+  .plan-intro > .row a { max-width: 120px; font-size: 13px; }
+  .field-grid { grid-template-columns: 1fr; }
+  .field-grid > .row { gap: 9px; }
+  .field-grid button, .field-grid .button { flex: 1; }
+  .detail-item { padding-block: 22px; }
+  .detail-item h3 { font-size: 19px; }
+  .detail-source { font-size: 13px; gap: 8px 16px; }
+  .panel, .empty { padding: 20px 16px; }
+  .panel h2 { font-size: 21px; }
+  .data-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .data-actions > :first-child { grid-column: 1 / -1; }
+  .data-actions > * { width: 100%; }
+  main.training-main { width: calc(100% - 2 * var(--gutter)); padding-top: 4px; }
+  body:has(.training-main) .main-nav { display: none; }
+  .training-main:has(.set-inputs input:focus, textarea:focus) .rest-dock { position: static; }
+  .training-head { min-height: 44px; margin-bottom: 10px; }
+  .training-head .page-back { font-size: 13px; }
+  .training-head h1 { font-size: 18px; }
+  .text-button { font-size: 13px; }
+  .focus-layout { display: flex; flex-direction: column; gap: 12px; }
+  .focus-card { order: 0; width: 100%; padding: 10px 0 16px; }
+  .focus-heading { font-size: clamp(31px, 8.4vw, 44px); line-height: 1.07; }
+  .focus-meta { margin: 10px 0 14px; }
+  .focus-dose { font-size: 19px; }
+  .hints { margin-block: 10px; padding-block: 6px; }
+  .last-results { margin: 14px 0; padding: 12px; }
+  .set-table { margin-top: 14px; }
+  .set-row { padding-block: 12px; }
+  .set-title > strong { font-size: 17px; }
+  .set-inputs { gap: 7px; }
+  .set-inputs input { min-height: 46px; padding-inline: 9px; }
+  .exercise-notes { margin-top: 16px; }
+  .training-footer { margin-top: 18px; gap: 8px; }
+  .training-footer button { padding-inline: 9px; font-size: 14px; }
+  .focus-aside { order: -1; position: static; width: 100%; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); align-items: stretch; gap: 8px; }
+  .clock-panel { padding: 7px 10px; }
+  .timer-inline { gap: 4px; align-items: center; }
+  .timer-inline > div { gap: 2px; }
+  .timer-inline .small { font-size: 12px; }
+  .timer-value { font-size: 21px; }
+  .timer-inline button { min-height: 44px; padding-inline: 9px; font-size: 12px; }
+  .budget { font-size: 12px; margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .outline-panel { min-width: 0; padding: 8px 10px; }
+  .focus-aside:has(details[open]) .outline-panel { grid-column: 1 / -1; }
+  .focus-aside:has(details[open]) .clock-panel { grid-column: 1 / -1; }
+  .outline-panel summary { min-height: 44px; font-size: 13px; gap: 4px; }
+  #progress-copy { font-size: 12px; }
+  .outline-list button { font-size: 13px; padding-block: 8px; }
+  .rest-dock { width: 100%; gap: 9px; padding: 10px; border-radius: 11px; margin-top: 12px; bottom: calc(var(--bottom) + 8px); }
+  .rest-label .small { font-size: 12px; }
+  .rest-label .timer-value { font-size: 26px; }
+  .rest-controls { gap: 6px; }
+  .rest-controls select { width: 82px; padding-inline: 4px; min-height: 44px; font-size: 16px; }
+  .rest-controls button { padding: 8px 11px; min-height: 44px; font-size: 14px; }
+  [data-action="restart-rest"] { width: 44px; padding: 0; }
+  [data-action="restart-rest"] .icon { width: 18px; }
+  [data-action="restart-rest"] span { display: none; }
+  .toast { bottom: calc(var(--nav) + 12px); }
+}
+@media (max-width: 380px) {
+  :root { --gutter: 14px; }
+  main, main:not(.home) { width: calc(100% - 28px); }
+  .plan-card { padding: 18px; }
+  .plan-meta { gap: 4px 0; font-size: 12px; }
+  .set-inputs label { font-size: 13px; }
+  .focus-aside { grid-template-columns: minmax(0,1fr) 120px; gap: 6px; }
+  .clock-panel { padding-inline: 9px; }
+  .timer-inline button { padding-inline: 7px; }
+  .timer-inline .timer-value { font-size: 19px; }
+  .outline-panel { padding-inline: 7px; min-width: 0; }
+  .outline-panel summary { font-size: 12px; }
+  .rest-dock { gap: 5px; padding: 8px; width: 100%; }
+  .rest-label .timer-value { font-size: 22px; }
+  .rest-controls { gap: 4px; }
+  .rest-controls select { width: 74px; }
+  .rest-controls button { padding-inline: 7px; }
+  .history-link span { display: none; }
+}
+@media (hover: hover) {
+  .plan-card:hover .cover { transform: scale(1.025); }
+  button:hover:not(:disabled), .button:hover { filter: brightness(.94); }
+  .secondary:hover { background: var(--wash); filter: none; }
+  .plan-link:hover .arrow, .section-head a:hover .arrow, .history-row:hover .history-link .arrow { transform: translateX(4px); }
+  .main-nav a:hover { color: var(--ink); }
+  .history-row:hover .history-title, .notice a:hover { text-decoration: underline; }
+  summary:hover { color: var(--muted); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+}
+
+</style>
 </head>
 <body>
   <a class="skip-link" href="#content">跳到主要內容</a>
@@ -31,5 +427,1023 @@
   <main id="content" tabindex="-1"></main>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
   <noscript><p class="warning">請在允許 JavaScript 的瀏覽器開啟。iPhone「檔案」預覽無法提供完整訓練操作。</p></noscript>
+<script>
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.TrainingCore = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+  const VERSION = 2;
+  const LIMIT = 1000;
+  const copy = value => JSON.parse(JSON.stringify(value));
+  const text = (value, max = 20000) => {
+    if (typeof value !== 'string' || value.length > max) throw new Error('文字欄位格式錯誤或過長');
+    return value;
+  };
+  function date(value) {
+    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new Error('日期格式必須是 YYYY-MM-DD');
+    const parsed = new Date(`${value}T12:00:00Z`);
+    if (!Number.isFinite(+parsed) || parsed.toISOString().slice(0, 10) !== value) throw new Error('日期不存在');
+    return value;
+  }
+  function number(value, field) {
+    if (value === '' || value === null || value === undefined) return '';
+    if (!['string', 'number'].includes(typeof value) || (typeof value === 'string' && !value.trim())) throw new Error('數字格式錯誤');
+    const n = Number(value);
+    const max = field === 'rir' ? 10 : field === 'reps' ? 10000 : 10000;
+    if (!Number.isFinite(n) || n < 0 || n > max || (field !== 'weight' && !Number.isInteger(n))) {
+      throw new Error(field === 'rir' ? 'RIR 請填 0–10 的整數，或留空' : field === 'reps' ? '次數請填 0–10000 的整數，或留空' : '重量請填 0–10000 kg，或留空');
+    }
+    return String(n);
+  }
+  function finite(value, fallback = 0, max = Number.MAX_SAFE_INTEGER) {
+    if (value === undefined) return fallback;
+    if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > max) throw new Error('計時或序號格式錯誤');
+    return value;
+  }
+  function hash(value) {
+    let n = 2166136261;
+    for (const c of value) n = Math.imul(n ^ c.charCodeAt(0), 16777619);
+    return (n >>> 0).toString(36);
+  }
+  const canonical = value => JSON.stringify(value, (_, v) => v && !Array.isArray(v) && typeof v === 'object' ? Object.keys(v).sort().reduce((a, k) => { a[k] = v[k]; return a; }, {}) : v);
+  function uid() {
+    return typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `session-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  }
+  function localDate(now = new Date()) {
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  }
+  function safeUrl(value) {
+    try { const u = new URL(value); return u.protocol === 'https:' && ['instagram.com', 'www.instagram.com'].includes(u.hostname) && !u.username && !u.password ? u.href : ''; }
+    catch { return ''; }
+  }
+  function createSession(plan, when = localDate(), now = Date.now()) {
+    return {
+      id: uid(), planId: plan.id, planVersion: plan.version, title: plan.title, date: date(when),
+      source: plan.source, createdAt: now, updatedAt: now, status: 'draft', cursor: 0,
+      elapsedMs: 0, runningSince: null, rest: { duration: 120, remaining: 120, endsAt: null },
+      note: '', executionNote: plan.executionNote, origin: 'v2',
+      rows: plan.exercises.flatMap(ex => Array.from({ length: ex.sets }, (_, index) => ({
+        exerciseId: ex.id, exercise: ex.name, block: ex.block, set: index + 1, target: ex.reps,
+        repsMode: ex.repsMode, weightMode: ex.weightMode, restSeconds: ex.restSeconds,
+        prescriptionNote: ex.note, dose: ex.target, weight: '', reps: '', rir: '', completed: false
+      })))
+    };
+  }
+  function exercises(session) {
+    const result = [];
+    session.rows.forEach((row, i) => {
+      let ex = result.find(x => x.id === row.exerciseId);
+      if (!ex) { ex = { id: row.exerciseId, name: row.exercise, rows: [], indexes: [] }; result.push(ex); }
+      ex.rows.push(row);
+      ex.indexes.push(i);
+    });
+    return result;
+  }
+  function elapsed(session, now = Date.now()) {
+    return Math.max(0, session.elapsedMs + (session.runningSince === null ? 0 : now - session.runningSince));
+  }
+  function restRemaining(session, now = Date.now()) {
+    return session.rest.endsAt === null ? session.rest.remaining : Math.max(0, Math.ceil((session.rest.endsAt - now) / 1000));
+  }
+  function pause(session, now = Date.now()) { session.elapsedMs = elapsed(session, now); session.runningSince = null; }
+  function legacyToSession(data, plans = []) {
+    if (!data || !Array.isArray(data.rows) || !data.rows.length || data.rows.length > LIMIT) throw new Error('找不到有效的訓練組紀錄');
+    if (data.unit !== undefined && data.unit !== 'kg') throw new Error('這個版本只接受 kg，沒有自動換算重量');
+    const when = date(data.date);
+    const source = text(data.source || '', 2000);
+    const plan = plans.find(p => p.source === source || p.source.replace(/\/$/, '') === source.replace(/\/$/, ''));
+    const seen = new Set();
+    const rows = data.rows.map(row => {
+      const name = text(row.exercise, 300);
+      const ex = plan?.exercises.find(e => e.name === name || e.aliases?.includes(name));
+      const set = finite(row.set, 1, LIMIT);
+      if (!Number.isInteger(set) || set < 1) throw new Error('組數必須是正整數');
+      const key = `${name}\u0000${set}`;
+      if (seen.has(key)) throw new Error('同一動作有重複的組序號');
+      seen.add(key);
+      if (row.date !== undefined && row.date !== when) throw new Error('同一場次的日期不一致');
+      if (row.completed !== undefined && typeof row.completed !== 'boolean') throw new Error('完成狀態必須是 true 或 false');
+      return {
+        exerciseId: row.exercise_id ? text(row.exercise_id, 2000) : ex?.id || `import-${encodeURIComponent(name)}`, exercise: name, block: text(row.block || '', 30),
+        set, target: text(String(row.target ?? ''), 300), repsMode: row.reps_mode ? text(row.reps_mode, 100) : ex?.repsMode || '待確認',
+        weightMode: row.weight_mode ? text(row.weight_mode, 100) : ex?.weightMode || '待確認', restSeconds: ex?.restSeconds || 120,
+        prescriptionNote: ex?.note || '匯入紀錄，動作與重量記法請依原始訓練條件確認。',
+        dose: ex?.target || '', weight: number(row.weight_kg, 'weight'), reps: number(row.reps_completed, 'reps'),
+        rir: number(row.rir, 'rir'), completed: row.completed ?? false,
+        ...(row.actual_note ? { actualNote: text(row.actual_note, 2000) } : {})
+      };
+    });
+    const note = text(data.session_note || '');
+    const seconds = finite(data.session_duration_seconds, 0, 31536000);
+    const original = { date: when, source, unit: 'kg', session_note: note, session_duration_seconds: seconds,
+      rows: rows.map(r => ({ date: when, block: r.block, exercise: r.exercise, set: r.set, target: r.target, weight_kg: r.weight, reps_completed: r.reps, rir: r.rir, completed: r.completed })) };
+    return {
+      id: `legacy-${hash(canonical(original))}`, planId: plan?.id || 'imported', planVersion: 1,
+      title: plan?.title || '匯入訓練', date: when, source, createdAt: new Date(`${when}T12:00:00Z`).getTime(), updatedAt: new Date(`${when}T12:00:00Z`).getTime(),
+      status: 'completed', cursor: 0, elapsedMs: seconds * 1000, runningSince: null,
+      rest: { duration: 120, remaining: 120, endsAt: null }, note,
+      executionNote: data.execution_note ? text(data.execution_note) : '舊版匯入，日期沿用原檔，未推定實際訓練日期。原檔沒有逐組時間。', origin: 'legacy', rows
+    };
+  }
+  function validateSession(input) {
+    if (!input || typeof input !== 'object' || !Array.isArray(input.rows) || !input.rows.length || input.rows.length > LIMIT) throw new Error('場次格式錯誤');
+    const s = {
+      id: text(input.id, 300), planId: text(input.planId, 100), planVersion: finite(input.planVersion, 1, 10000),
+      title: text(input.title, 300), date: date(input.date), source: text(input.source || '', 2000),
+      createdAt: finite(input.createdAt), updatedAt: finite(input.updatedAt), status: input.status,
+      cursor: finite(input.cursor, 0, LIMIT), elapsedMs: finite(input.elapsedMs, 0, 31536000000),
+      runningSince: input.runningSince === null || input.runningSince === undefined ? null : finite(input.runningSince),
+      rest: { duration: finite(input.rest?.duration, 120, 3600), remaining: finite(input.rest?.remaining, 120, 3600), endsAt: input.rest?.endsAt === null || input.rest?.endsAt === undefined ? null : finite(input.rest.endsAt) },
+      note: text(input.note || ''), executionNote: text(input.executionNote || ''), origin: text(input.origin || 'v2', 30), rows: []
+    };
+    if (!s.id || !['draft', 'completed'].includes(s.status) || !Number.isInteger(s.cursor)) throw new Error('場次狀態或序號錯誤');
+    const seen = new Set();
+    s.rows = input.rows.map(row => {
+      const r = {
+        exerciseId: text(row.exerciseId, 2000), exercise: text(row.exercise, 300), block: text(row.block || '', 30),
+        set: finite(row.set, 1, LIMIT), target: text(row.target || '', 300), repsMode: text(row.repsMode || '待確認', 100),
+        weightMode: text(row.weightMode || '待確認', 100), restSeconds: finite(row.restSeconds, 120, 3600),
+        prescriptionNote: text(row.prescriptionNote || ''), dose: text(row.dose || '', 300),
+        weight: number(row.weight, 'weight'), reps: number(row.reps, 'reps'), rir: number(row.rir, 'rir'), completed: row.completed
+      };
+      if (row.actualNote !== undefined) r.actualNote = text(row.actualNote, 2000);
+      if (!r.exerciseId || !r.exercise || !Number.isInteger(r.set) || r.set < 1 || typeof r.completed !== 'boolean') throw new Error('訓練組格式錯誤');
+      const key = `${r.exerciseId}\u0000${r.set}`;
+      if (seen.has(key)) throw new Error('同一動作有重複的組序號');
+      seen.add(key);
+      return r;
+    });
+    if (s.cursor >= exercises(s).length || (s.status === 'completed' && s.runningSince !== null)) throw new Error('場次游標或計時狀態錯誤');
+    return s;
+  }
+  function parseImport(raw, plans = []) {
+    if (typeof raw !== 'string' || raw.length > 5000000) throw new Error('檔案過大，請使用 5 MB 以內的 JSON');
+    let data;
+    try { data = JSON.parse(raw); } catch { throw new Error('JSON 無法讀取，請檢查檔案是否完整'); }
+    let items;
+    if (data?.kind === 'training-follow-backup' && data.schemaVersion === VERSION && Array.isArray(data.sessions)) items = data.sessions;
+    else if (data?.kind === 'training-follow-session' && data.schemaVersion === VERSION) items = [data.session];
+    else if (Array.isArray(data?.rows) && !data.schemaVersion) return [legacyToSession(data, plans)];
+    else throw new Error('不支援這個檔案版本，請選擇舊版訓練 JSON 或 V2 備份');
+    if (items.length > LIMIT) throw new Error('一次最多匯入 1000 個場次');
+    const ids = new Set();
+    return items.map(item => { const s = validateSession(item); if (ids.has(s.id)) throw new Error('備份內有重複場次 ID'); ids.add(s.id); return s; });
+  }
+  function mergeSessions(current, incoming) {
+    const sessions = copy(current);
+    let added = 0, duplicate = 0, conflict = 0;
+    for (const item of incoming) {
+      const old = sessions.find(s => s.id === item.id);
+      if (!old) { sessions.push(copy(item)); added++; }
+      else if (canonical(old) === canonical(item)) duplicate++;
+      else conflict++;
+    }
+    if (sessions.length > LIMIT) throw new Error('合併後超過 1000 堂場次，已取消匯入');
+    return { sessions, added, duplicate, conflict };
+  }
+  function backup(sessions) { return { kind: 'training-follow-backup', schemaVersion: VERSION, exportedAt: new Date().toISOString(), sessions: copy(sessions) }; }
+  function snapshot(session, now = Date.now()) {
+    const s = copy(session);
+    pause(s, now);
+    s.rest.remaining = restRemaining(s, now);
+    s.rest.endsAt = null;
+    return s;
+  }
+  function portableBackup(sessions, now = Date.now()) { return backup(sessions.map(s => snapshot(s, now))); }
+  function legacyExport(session, now = Date.now()) {
+    return { date: session.date, source: session.source, unit: 'kg', session_note: session.note,
+      session_duration_seconds: Math.floor(elapsed(session, now) / 1000), execution_note: session.executionNote,
+      rows: session.rows.map(r => ({ date: session.date, block: r.block, exercise: r.exercise, set: r.set, target: r.target,
+        weight_kg: r.weight, reps_completed: r.reps, rir: r.rir, completed: r.completed,
+        exercise_id: r.exerciseId, reps_mode: r.repsMode, weight_mode: r.weightMode, actual_note: r.actualNote || '' })) };
+  }
+  function csv(session, now = Date.now()) {
+    const data = legacyExport(session, now);
+    const cols = ['date', 'block', 'exercise', 'exercise_id', 'set', 'target', 'weight_kg', 'reps_completed', 'rir', 'completed', 'reps_mode', 'weight_mode', 'actual_note', 'session_duration_seconds', 'execution_note', 'session_note'];
+    const quote = value => {
+      let s = String(value ?? '');
+      if (/^[\s]*[=+\-@\t\r]/.test(s)) s = `'${s}`;
+      return `"${s.replaceAll('"', '""')}"`;
+    };
+    return '\uFEFF' + [cols.join(','), ...data.rows.map(row => cols.map(k => quote(k in row ? row[k] : data[k])).join(','))].join('\r\n');
+  }
+  function previous(sessions, current, row) {
+    return [...sessions].filter(s => s.id !== current.id && s.status === 'completed' && s.date <= current.date)
+      .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt)
+      .map(s => ({ session: s, rows: s.rows.filter(r => r.exerciseId === row.exerciseId && r.weightMode === row.weightMode && r.repsMode === row.repsMode && r.completed) }))
+      .find(x => x.rows.length) || null;
+  }
+  return { VERSION, copy, date, number, hash, canonical, localDate, safeUrl, createSession, exercises, elapsed, restRemaining, pause, legacyToSession, validateSession, parseImport, mergeSessions, backup, snapshot, portableBackup, legacyExport, csv, previous };
+});
+
+</script>
+<script>
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./core.js'));
+  else root.TrainingStore = factory(root.TrainingCore);
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (C) {
+  'use strict';
+  const KEY = 'training-follow-v2';
+  const RECOVERY_KEY = `${KEY}-previous`;
+  function open(storage, seeds = []) {
+    let raw = null, blocked = false, problem = '', canRecover = false;
+    let sessions = [];
+    try {
+      raw = storage.getItem(KEY);
+      sessions = raw === null ? C.copy(seeds) : C.parseImport(raw);
+    } catch (e) {
+      blocked = true;
+      canRecover = raw !== null;
+      problem = '無法讀取瀏覽器紀錄，已停止寫入以保留原資料。你仍可匯出及使用匯入預覽。' + e.message;
+    }
+    return {
+      sessions,
+      get blocked() { return blocked; },
+      get canRecover() { return canRecover; },
+      get problem() { return problem; },
+      commit(next) {
+        if (blocked) return false;
+        try {
+          if (storage.getItem(KEY) !== raw) {
+            blocked = true;
+            problem = '另一個分頁已更新紀錄。此頁已停止寫入，請先匯出備份，再重新載入。';
+            return false;
+          }
+          const nextRaw = JSON.stringify(C.backup(next));
+          if (raw !== null) {
+            try { storage.setItem(RECOVERY_KEY, raw); } catch { /* 主儲存仍可能可用 */ }
+          }
+          storage.setItem(KEY, nextRaw);
+          raw = nextRaw;
+          this.sessions = next;
+          problem = '';
+          return true;
+        } catch (e) {
+          problem = '無法儲存到瀏覽器，請立即匯出全部備份。' + e.message;
+          return false;
+        }
+      },
+      raw() { try { return storage.getItem(KEY) || ''; } catch { return ''; } },
+      rebuild(next) {
+        if (!canRecover) throw new Error('目前不是可重建的損壞資料狀態');
+        if (storage.getItem(KEY) !== raw) throw new Error('其他分頁已更新資料，請先匯出並重新載入');
+        const safe = next.map(C.validateSession);
+        const quarantine = `${KEY}-damaged-${Date.now()}`;
+        storage.setItem(quarantine, raw);
+        if (storage.getItem(quarantine) !== raw) throw new Error('原始資料尚未安全保留，已取消重建');
+        const nextRaw = JSON.stringify(C.backup(safe));
+        storage.setItem(KEY, nextRaw);
+        raw = nextRaw;
+        blocked = false;
+        canRecover = false;
+        problem = '';
+        this.sessions = next;
+        return quarantine;
+      },
+      recovery() {
+        const old = storage.getItem(RECOVERY_KEY);
+        if (!old) throw new Error('尚無前一版備份');
+        return old;
+      }
+    };
+  }
+  return { KEY, RECOVERY_KEY, open };
+});
+
+</script>
+<script>
+window.TrainingPlans = [
+  {
+    "id": "lower-body",
+    "title": "下肢訓練",
+    "version": 1,
+    "source": "https://www.instagram.com/reel/DbjdmmTuUIM/",
+    "legacyFile": "workouts/2026-12-24-lower-body.html",
+    "date": "2026-12-24",
+    "executionNote": "每個動作完成全部工作組，再換下一個動作。依既有課表，沒有新增超級組。",
+    "estimate": "75–90 分鐘，尚待實測",
+    "exercises": [
+      {
+        "id": "lower-body-c2",
+        "name": "Barbell Step-Up",
+        "target": "2 × 8／每側",
+        "sets": 2,
+        "reps": "8／每側",
+        "rest": "每組休息 90–120 秒",
+        "note": "原片 3 × 8，減為 2 組。用低而穩固的平台，啞鈴版本也可。先確認平台高度讓整腳掌穩定踩上，左右各 8 次算一組。",
+        "legacyId": "c2",
+        "block": "A",
+        "originalDose": "3 × 8",
+        "repsMode": "每側次數",
+        "weightMode": "含槓總 kg",
+        "restSeconds": 120,
+        "recordHint": "左右都完成才勾一組，次數填每側。左右不同請記在本動作備註。 若用啞鈴代替槓鈴，在備註註明器材與每手重量，避免直接比較。"
+      },
+      {
+        "id": "lower-body-a2",
+        "name": "Alternating Step-Up Jump",
+        "target": "2 × 8 交替（每側 4）",
+        "sets": 2,
+        "reps": "8 交替",
+        "rest": "每組休息 90–120 秒",
+        "note": "用穩固、偏低的平台。每組共 8 次交替，左右各 4 次。原片沒有交代 8 次是總數還是每側，這裡按總數採較保守版本。平台不穩時改成原地垂直跳。",
+        "legacyId": "a2",
+        "block": "A",
+        "originalDose": "3 × 8，總數或每側未明示",
+        "repsMode": "交替總數",
+        "weightMode": "自重／外加 kg",
+        "restSeconds": 120,
+        "recordHint": "填交替總數，目標 8 次代表左右各 4 次。"
+      },
+      {
+        "id": "lower-body-b1",
+        "name": "Pause Deadlift",
+        "target": "3 × 4–6",
+        "sets": 3,
+        "reps": "4–6",
+        "rest": "每組休息 3 分鐘",
+        "note": "原片 4 × 6，調為 3 組並保留 1–2 下餘力。每次在膝下附近短暫停住，軀幹穩定後再完成拉起。若不熟悉停頓位置，改用一般硬舉的受控節奏。",
+        "legacyId": "b1",
+        "block": "B",
+        "originalDose": "4 × 6",
+        "repsMode": "總次數",
+        "weightMode": "含槓總 kg",
+        "restSeconds": 180,
+        "recordHint": "按本動作的重量及次數記法輸入。"
+      },
+      {
+        "id": "lower-body-d1",
+        "name": "Pallof Press",
+        "target": "2 × 10–12／每側",
+        "sets": 2,
+        "reps": "10–12／每側",
+        "rest": "每組休息 60–90 秒",
+        "note": "原片 4 × 20 未說明是每側或總次數，調整為每側 10–12 次。用輕至中等滑輪重量，軀幹不旋轉。",
+        "legacyId": "d1",
+        "block": "B",
+        "originalDose": "4 × 20，總數或每側未明示",
+        "repsMode": "每側次數",
+        "weightMode": "滑輪配重 kg",
+        "restSeconds": 90,
+        "recordHint": "左右都完成才勾一組，次數填每側。左右不同請記在本動作備註。"
+      },
+      {
+        "id": "lower-body-c1",
+        "name": "Bulgarian Split Squat",
+        "target": "2 × 8／每側",
+        "sets": 2,
+        "reps": "8／每側",
+        "rest": "每組休息 90–120 秒",
+        "note": "原片 3 × 8，減為 2 組以控制腿部總量。啞鈴填每手重量；兩側各做 8 次算一組。使用穩固 bench，動作保持可控。",
+        "legacyId": "c1",
+        "block": "C",
+        "originalDose": "3 × 8",
+        "repsMode": "每側次數",
+        "weightMode": "每手 kg",
+        "restSeconds": 120,
+        "recordHint": "左右都完成才勾一組，次數填每側。左右不同請記在本動作備註。"
+      },
+      {
+        "id": "lower-body-a1",
+        "name": "Bulgarian Split Squat Jump",
+        "target": "2 × 3／每側",
+        "sets": 2,
+        "reps": "3／每側",
+        "rest": "每組休息 90–120 秒",
+        "note": "左右各跳 3 次算一組。自重即可，落地穩定、起跳速度優先。高度或速度明顯下降就停止該組，RIR 可留空。",
+        "legacyId": "a1",
+        "block": "C",
+        "originalDose": "3 × 4",
+        "repsMode": "每側次數",
+        "weightMode": "自重／外加 kg",
+        "restSeconds": 120,
+        "recordHint": "左右都完成才勾一組，次數填每側。左右不同請記在本動作備註。"
+      },
+      {
+        "id": "lower-body-b2",
+        "name": "Hip Thrust",
+        "target": "3 × 8–10",
+        "sets": 3,
+        "reps": "8–10",
+        "rest": "每組休息 2–3 分鐘",
+        "note": "原片標示 4 × 10，先減為 3 組。啞鈴或槓鈴重量以 kg 記錄，頂端停穩，不用腰部過度後仰。",
+        "legacyId": "b2",
+        "block": "D",
+        "originalDose": "4 × 10",
+        "repsMode": "總次數",
+        "weightMode": "含槓總 kg",
+        "restSeconds": 180,
+        "recordHint": "按本動作的重量及次數記法輸入。"
+      }
+    ]
+  },
+  {
+    "id": "upper-body",
+    "title": "上肢訓練",
+    "version": 1,
+    "source": "https://www.instagram.com/reel/DgyF03cI4v6/",
+    "legacyFile": "workouts/2026-12-22-upper-body-v2.html",
+    "date": "2026-12-22",
+    "executionNote": "每個動作完成全部工作組，再換下一個動作。依既有課表，沒有新增超級組。",
+    "estimate": "90 分鐘預算，依實際操作記錄",
+    "exercises": [
+      {
+        "id": "upper-body-a1",
+        "name": "啞鈴平板胸推",
+        "target": "3 × 10–12",
+        "sets": 3,
+        "reps": "10–12",
+        "rest": "每組休息 2–3 分鐘",
+        "note": "啞鈴填每手重量。控制下放，依當天狀態保留約 1–2 下。",
+        "legacyId": "a1",
+        "block": "A",
+        "originalDose": "",
+        "repsMode": "總次數",
+        "weightMode": "每手 kg",
+        "restSeconds": 180,
+        "recordHint": "沿用舊課表。不同器材、連做方式與記重方式請在本動作備註註明。"
+      },
+      {
+        "id": "upper-body-a2",
+        "name": "爆發式斜板伏地挺身",
+        "target": "3 × 5–8",
+        "sets": 3,
+        "reps": "5–8",
+        "rest": "每組休息 90–120 秒",
+        "note": "雙手放穩在 bench，身體保持一直線，向上快速推。推起速度明顯下降就停止，不必做到力竭。",
+        "legacyId": "a2",
+        "block": "A",
+        "originalDose": "",
+        "repsMode": "總次數",
+        "weightMode": "自重／外加 kg",
+        "restSeconds": 120,
+        "recordHint": "沿用舊課表。不同器材、連做方式與記重方式請在本動作備註註明。"
+      },
+      {
+        "id": "upper-body-b1",
+        "name": "Hang Clean Press",
+        "target": "3 × 10",
+        "sets": 3,
+        "reps": "10",
+        "rest": "每組休息 2–3 分鐘",
+        "note": "沿用原動作。先確保場地和槓鈴路徑安全，動作穩定優先。",
+        "legacyId": "b1",
+        "block": "B",
+        "originalDose": "",
+        "repsMode": "總次數",
+        "weightMode": "含槓總 kg",
+        "restSeconds": 180,
+        "recordHint": "沿用舊課表。不同器材、連做方式與記重方式請在本動作備註註明。"
+      },
+      {
+        "id": "upper-body-c1",
+        "name": "T-Bar Row",
+        "target": "3 × 8",
+        "sets": 3,
+        "reps": "8",
+        "rest": "每組休息約 2 分鐘",
+        "note": "維持軀幹穩定，拉到可控制的位置，不用借力甩起。",
+        "legacyId": "c1",
+        "block": "C",
+        "originalDose": "",
+        "repsMode": "總次數",
+        "weightMode": "待確認",
+        "restSeconds": 120,
+        "recordHint": "沿用舊課表。不同器材、連做方式與記重方式請在本動作備註註明。"
+      },
+      {
+        "id": "upper-body-c2",
+        "name": "Banded Row",
+        "target": "3 × 12",
+        "sets": 3,
+        "reps": "12",
+        "rest": "每組休息 60–90 秒",
+        "note": "彈力帶固定穩妥，拉回時控制回程。若採單側做法，完成次數欄記每邊次數。",
+        "legacyId": "c2",
+        "block": "C",
+        "originalDose": "",
+        "repsMode": "依原動作記錄",
+        "weightMode": "器材配重 kg",
+        "restSeconds": 90,
+        "recordHint": "沿用舊課表。不同器材、連做方式與記重方式請在本動作備註註明。"
+      },
+      {
+        "id": "upper-body-c3",
+        "name": "Pull-Up",
+        "target": "3 × 10",
+        "sets": 3,
+        "reps": "10",
+        "rest": "每組休息約 2 分鐘",
+        "note": "每下保持可控制。若當天無法完成目標次數，記錄實際次數，不需硬湊。",
+        "legacyId": "c3",
+        "block": "C",
+        "originalDose": "",
+        "repsMode": "總次數",
+        "weightMode": "自重／外加 kg",
+        "restSeconds": 120,
+        "recordHint": "沿用舊課表。不同器材、連做方式與記重方式請在本動作備註註明。"
+      },
+      {
+        "id": "upper-body-d1",
+        "name": "EZ-Bar Curl",
+        "target": "2 × 12–15",
+        "sets": 2,
+        "reps": "12–15",
+        "rest": "每組休息 60–90 秒",
+        "note": "控制身體擺動，啞鈴或槓片重量以 kg 記錄。",
+        "legacyId": "d1",
+        "block": "D",
+        "originalDose": "",
+        "repsMode": "總次數",
+        "weightMode": "含槓總 kg",
+        "restSeconds": 90,
+        "recordHint": "沿用舊課表。不同器材、連做方式與記重方式請在本動作備註註明。"
+      },
+      {
+        "id": "upper-body-d2",
+        "name": "Biceps Curl",
+        "target": "2 組力竭",
+        "sets": 2,
+        "reps": "盡可能完成乾淨次數",
+        "rest": "每組休息 60–90 秒",
+        "note": "按原影片安排做到當組無法再完成標準動作。記下實際次數和重量。",
+        "legacyId": "d2",
+        "block": "D",
+        "originalDose": "",
+        "repsMode": "總次數",
+        "weightMode": "每手 kg",
+        "restSeconds": 90,
+        "recordHint": "沿用舊課表。不同器材、連做方式與記重方式請在本動作備註註明。"
+      }
+    ]
+  }
+];
+
+</script>
+<script>
+window.TrainingSeed = [];
+
+</script>
+<script>
+(function () {
+  'use strict';
+  const C = window.TrainingCore;
+  const plans = window.TrainingPlans;
+  const main = document.getElementById('content');
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const byId = id => document.getElementById(id);
+  const time = seconds => {
+    const s = Math.max(0, Math.floor(seconds));
+    return s >= 3600 ? `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` : `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  };
+  let seeds = [];
+  try {
+    seeds = (window.TrainingSeed || []).map(x => C.legacyToSession(x, plans));
+  } catch (e) { console.error('既有紀錄未能載入', e); }
+  let storage;
+  try { storage = window.localStorage; }
+  catch { storage = { getItem() { throw new Error('瀏覽器未開放本機儲存'); }, setItem() { throw new Error('瀏覽器未開放本機儲存'); } }; }
+  const repo = window.TrainingStore.open(storage, seeds);
+  let sessions = repo.sessions;
+  let pendingImport = null;
+  let toastTimeout;
+  let currentRoute = '';
+  let activeId = null;
+  function toast(message) {
+    clearTimeout(toastTimeout);
+    byId('toast').textContent = message;
+    byId('toast').hidden = false;
+    toastTimeout = setTimeout(() => { byId('toast').hidden = true; }, 4500);
+  }
+  function storageStatus(ok) {
+    byId('save-state').textContent = ok ? '已儲存於本機' : '未儲存，請備份';
+    byId('save-state').classList.toggle('unsafe', !ok);
+    byId('storage-warning').hidden = ok;
+    byId('storage-warning').textContent = ok ? '' : (repo.problem || '請立即到資料備份頁匯出全部紀錄。');
+  }
+  function persist(s) {
+    if (s) s.updatedAt = Date.now();
+    const ok = repo.commit(sessions);
+    storageStatus(ok);
+    return ok;
+  }
+  function session(id = activeId) { return sessions.find(s => s.id === id); }
+  function routeLink(kind, id) { return `#${kind}/${encodeURIComponent(id)}`; }
+  function hasInvalid() {
+    const invalid = main.querySelector('[aria-invalid="true"]');
+    if (!invalid) return false;
+    invalid.focus();
+    toast('請先修正紅框欄位。原有有效數值仍保留。');
+    return true;
+  }
+  function navigate(hash) { location.hash = hash; }
+  function head(title, sub, extra = '') { return `<div class="page-head"><div><h1>${title}</h1><p>${sub}</p></div>${extra}</div>`; }
+  function sourceLink(source) { const url = C.safeUrl(source); return url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">開啟原作者完整 Reel</a>` : '<span class="muted">原始連結未提供或格式不支援</span>'; }
+  const art = {
+    'lower-body': { file: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NDAgNDgwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9Iuank+mItOeJh+WZqOadkOeJueWvqyI+CjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgyPSIxIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iIzA4MDkwOSIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjMmEyYjJhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDUwNTA1Ii8+PC9saW5lYXJHcmFkaWVudD48cmFkaWFsR3JhZGllbnQgaWQ9InBsYXRlIj48c3RvcCBzdG9wLWNvbG9yPSIjNTc1OTU3Ii8+PHN0b3Agb2Zmc2V0PSIuNjIiIHN0b3AtY29sb3I9IiMxYjFkMWMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwNjA3MDYiLz48L3JhZGlhbEdyYWRpZW50PjwvZGVmcz4KPHJlY3Qgd2lkdGg9IjY0MCIgaGVpZ2h0PSI0ODAiIGZpbGw9InVybCgjYmcpIi8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzIwIDI1MCkgcm90YXRlKC0xMikiPjxyZWN0IHg9Ii0zMjAiIHk9Ii0xNyIgd2lkdGg9IjY0MCIgaGVpZ2h0PSIzNCIgcng9IjE3IiBmaWxsPSIjOWNhMTlkIi8+PGcgZmlsbD0idXJsKCNwbGF0ZSkiIHN0cm9rZT0iI2FlYjNhZSIgc3Ryb2tlLXdpZHRoPSIzIj48Y2lyY2xlIHI9IjE3MCIvPjxjaXJjbGUgcj0iMTQzIi8+PGNpcmNsZSByPSIxMTIiLz48L2c+PGNpcmNsZSByPSI0OCIgZmlsbD0iIzI5MmIyYSIgc3Ryb2tlPSIjZDFkM2QwIiBzdHJva2Utd2lkdGg9IjciLz48cmVjdCB4PSIxNDUiIHk9Ii0yOSIgd2lkdGg9IjE2MCIgaGVpZ2h0PSI1OCIgcng9IjkiIGZpbGw9IiNhZWIzYWUiLz48Y2lyY2xlIGN4PSIyOTkiIHI9IjI3IiBmaWxsPSIjMTcxOTE4IiBzdHJva2U9IiNjOGNiYzgiIHN0cm9rZS13aWR0aD0iNSIvPjwvZz48cGF0aCBkPSJNMCA0MTBRMjAwIDMyMCA2NDAgMzkwVjQ4MEgwWiIgZmlsbD0iIzAwMCIgb3BhY2l0eT0iLjQ1Ii8+PC9zdmc+Cg==', label: 'Lower body' },
+    'upper-body': { file: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NDAgNDgwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IuWFreinkuWVnumItOWZqOadkOeJueWvqyI+CjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgyPSIxIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iIzA4MDkwOSIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjMzUzNzM1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDUwNTA1Ii8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9Im1ldGFsIj48c3RvcCBzdG9wLWNvbG9yPSIjZGRkIi8+PHN0b3Agb2Zmc2V0PSIuMzUiIHN0b3AtY29sb3I9IiM2MDYzNjAiLz48c3RvcCBvZmZzZXQ9Ii42IiBzdG9wLWNvbG9yPSIjZGRkIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNGE0ZDRhIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+CjxyZWN0IHdpZHRoPSI2NDAiIGhlaWdodD0iNDgwIiBmaWxsPSJ1cmwoI2JnKSIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMyMCAyNTApIHJvdGF0ZSgtMzApIj48cmVjdCB4PSItMTkwIiB5PSItMjEiIHdpZHRoPSIzODAiIGhlaWdodD0iNDIiIHJ4PSIyMSIgZmlsbD0idXJsKCNtZXRhbCkiLz48ZyBmaWxsPSIjMTkxYjFhIiBzdHJva2U9IiM5YjlmOWIiIHN0cm9rZS13aWR0aD0iNSI+PHBhdGggZD0iTS0yMzUtODRoNzRsNDIgNDJ2ODRsLTQyIDQyaC03NGwtNDItNDJ2LTg0eiIvPjxwYXRoIGQ9Ik0xNjEtODRoNzRsNDIgNDJ2ODRsLTQyIDQyaC03NGwtNDItNDJ2LTg0eiIvPjwvZz48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNiZmMzYmYiIHN0cm9rZS13aWR0aD0iNSI+PGNpcmNsZSBjeD0iLTE1MCIgcj0iNDIiLz48Y2lyY2xlIGN4PSIxNTAiIHI9IjQyIi8+PC9nPjwvZz48cGF0aCBkPSJNMCA0MDZRMjAwIDMyMCA2NDAgMzkwVjQ4MEgwWiIgZmlsbD0iIzAwMCIgb3BhY2l0eT0iLjQ1Ii8+PC9zdmc+Cg==', label: 'Upper body' }
+  };
+  const icons = {
+    arrow: 'M4 12h16m-7-7 7 7-7 7',
+    clock: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2',
+    calendar: 'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16',
+    play: 'M6 4v16l13-8z',
+    reset: 'M3 5v5h5M3 10a9 9 0 1 1 1.2 7'
+  };
+  function icon(name) {
+    return `<svg class="icon ${name}" viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[name]}"></path></svg>`;
+  }
+  function cover(planId) {
+    const image = art[planId];
+    return image?.file ? `<img class="cover" src="${image.file}" width="1440" height="1080" alt="">` : '';
+  }
+  function sessionRow(s) {
+    const done = s.rows.filter(r => r.completed).length;
+    const draft = s.status === 'draft';
+    return `<a class="history-row" href="${routeLink(draft ? 'train' : 'session', s.id)}">
+      ${cover(s.planId)}
+      <div class="history-info">
+        <div class="row"><span class="history-title">${esc(s.title)}</span><span class="tag ${draft ? '' : 'done'}">${draft ? '進行中' : '已結束'}</span></div>
+        <p class="small muted">${esc(s.date)} · ${done} / ${s.rows.length} 組 · ${time(C.elapsed(s) / 1000)}${s.origin === 'legacy' ? ' · 舊版紀錄' : ''}</p>
+      </div>
+      <span class="history-link"><span>${draft ? '繼續訓練' : '查看紀錄'}</span>${icon('arrow')}</span>
+    </a>`;
+  }
+  function planCard(p, index) {
+    const sets = p.exercises.reduce((sum, e) => sum + e.sets, 0);
+    const estimate = p.estimate.split('，')[0].replace('預算', '');
+    const timeLabel = p.estimate.includes('預算') ? '預算' : '預估';
+    return `<article class="plan-card">
+      ${cover(p.id)}
+      <div class="plan-index"><span>${String(index + 1).padStart(2, '0')}</span>${esc(art[p.id]?.label)}</div>
+      <div class="plan-caption">
+        <h2>${esc(p.title)}</h2>
+        <p class="plan-meta"><span>${icon('clock')}${timeLabel} ${esc(estimate)}</span><span>${p.exercises.length} 個動作</span><span>${sets} 組</span></p>
+        <div class="plan-actions">
+          <button data-action="start" data-plan="${p.id}" aria-label="開始訓練，${esc(p.title)}">${icon('play')}開始訓練</button>
+          <a class="plan-link" href="${routeLink('plan', p.id)}" aria-label="查看安排，${esc(p.title)}">查看安排${icon('arrow')}</a>
+        </div>
+        <span class="sr-only">第一個動作為 ${esc(p.exercises[0].name)}</span>
+      </div>
+    </article>`;
+  }
+  function home() {
+    const drafts = sessions.filter(s => s.status === 'draft').sort((a, b) => b.updatedAt - a.updatedAt);
+    const last = sessions.filter(s => s.status === 'completed').sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt)[0];
+    const today = new Date().toLocaleDateString('zh-TW', { month: 'long', day: 'numeric', weekday: 'long' });
+    main.className = 'home';
+    main.innerHTML = `<div class="home-head"><h1>我的課表</h1><time datetime="${C.localDate()}">${icon('calendar')}${esc(today)}</time></div>
+      ${drafts.length ? `<section class="resume"><h2>繼續訓練</h2>${drafts.map(sessionRow).join('')}</section>` : ''}
+      <div class="plan-grid">${plans.map(planCard).join('')}</div>
+      ${last ? `<section class="recent"><div class="section-head"><h2>最近訓練</h2><a href="#history">全部紀錄${icon('arrow')}</a></div>${sessionRow(last)}</section>` : ''}
+      <p class="notice">紀錄只存在此瀏覽器。換裝置或清除資料前，請先<a href="#backup">匯出備份</a>。</p>`;
+  }
+  function planView(id) {
+    const p = plans.find(p => p.id === id);
+    if (!p) return missing();
+    main.innerHTML = `<a class="page-back" href="#home">返回課表</a>` + head(esc(p.title), `${esc(p.estimate)}。熱身不計入 90 分鐘預算。`) +
+      `<section class="panel stack plan-intro"><div class="row spread"><h2>訓練安排</h2>${sourceLink(p.source)}</div><p>${esc(p.executionNote)}</p><p class="small muted">課表版本 ${esc(p.date)} · 動作下方列出原片組次與本次安排。</p><div class="field-grid"><label for="start-date">實際訓練日期<input id="start-date" type="date" value="${C.localDate()}" required></label><div class="row"><button data-action="start" data-plan="${p.id}">開始訓練</button><a class="button secondary" href="${esc(p.legacyFile)}">查看封存舊版</a></div></div></section>` +
+      `<div class="detail-list">${p.exercises.map((e, i) => `<section class="detail-item"><h3><span class="accent">${String(i + 1).padStart(2, '0')}</span>　${esc(e.name)}</h3><p class="dose">本次 ${esc(e.target)}</p>${e.originalDose ? `<p class="small muted">原片 ${esc(e.originalDose)}</p>` : '<p class="small muted">沿用既有上肢課表，未重新核實原片處方。</p>'}<p>${esc(e.note)}</p><div class="detail-source"><span>${esc(e.rest)}</span><span>${esc(e.weightMode)}</span><span>${esc(e.repsMode)}</span></div><p class="small muted">${esc(e.recordHint)}</p></section>`).join('')}</div>`;
+  }
+  function missing() { main.innerHTML = head('找不到這份紀錄', '資料可能在另一個瀏覽器，或尚未匯入。', '<a class="button" href="#home">返回課表</a>'); }
+  function rowFields(row, index, editable) {
+    if (!editable) return '';
+    return `<div class="set-row ${row.completed ? 'complete' : ''}" data-row-card="${index}"><div class="set-title"><strong>第 ${row.set} 組</strong><label class="check"><input type="checkbox" data-row="${index}" data-field="completed" ${row.completed ? 'checked' : ''}><span>${row.completed ? '已完成' : '完成此組'}</span></label></div><div class="set-inputs">${[['weight', row.weightMode, 'decimal', 'any', 10000], ['reps', row.repsMode, 'numeric', '1', 10000], ['rir', 'RIR · 可留空', 'numeric', '1', 10]].map(([key, label, mode, step, max]) => `<label for="row-${index}-${key}">${esc(label)}<input id="row-${index}-${key}" data-row="${index}" data-field="${key}" type="number" inputmode="${mode}" min="0" max="${max}" step="${step}" value="${esc(row[key])}" placeholder="${key === 'rir' ? '還能幾下' : '未填'}" aria-describedby="error-${index}"></label>`).join('')}</div><p id="error-${index}" class="field-error" aria-live="polite"></p></div>`;
+  }
+  function train(id) {
+    const s = session(id);
+    if (!s) return missing();
+    if (s.status === 'completed') return historyDetail(id);
+    activeId = s.id;
+    const all = C.exercises(s);
+    const i = Math.min(s.cursor, all.length - 1);
+    const ex = all[i];
+    const first = ex.rows[0];
+    const planEx = plans.find(p => p.id === s.planId)?.exercises.find(e => e.id === ex.id);
+    const prior = C.previous(sessions, s, first);
+    const note = first.actualNote || '';
+    main.className = 'training-main';
+    const outline = `<section class="outline-panel">
+      <details>
+        <summary>動作順序 <span id="progress-copy"></span></summary>
+        <ol class="outline-list">${all.map((e, j) => `<li><button data-action="jump" data-index="${j}" ${i === j ? 'aria-current="step"' : ''}>${esc(e.name)}</button></li>`).join('')}</ol>
+      </details>
+      <div class="progress" role="progressbar" aria-label="已完成工作組" aria-valuemin="0" aria-valuemax="${s.rows.length}" aria-valuenow="0"><div class="progress-fill" id="progress-fill"></div></div>
+    </section>`;
+    const priorResults = prior ? `<div class="last-results">
+      <strong>上次紀錄 · ${esc(prior.session.date)}</strong>
+      <p>${prior.rows.map(r => `${r.weight === '' ? '重量未填' : esc(r.weight) + ' kg'} × ${r.reps === '' ? '次數未填' : esc(r.reps)}${r.rir === '' ? '' : '，RIR ' + esc(r.rir)}`).join(' ／ ')}</p>
+      <details><summary>比較前確認執行條件</summary><p>${esc(prior.session.executionNote || '原紀錄未提供執行方式')}</p>${prior.rows[0].actualNote ? `<p>${esc(prior.rows[0].actualNote)}</p>` : ''}<p>器材、單側記法或連做方式有變時，請分開解讀。</p></details>
+    </div>` : '';
+    main.innerHTML = `<div class="training-head">
+        <a class="page-back" href="#home">返回課表</a>
+        <h1>${esc(s.title)}</h1>
+        <button class="text-button" data-action="view-session" data-id="${esc(s.id)}">備註與匯出</button>
+      </div>
+      <div class="focus-layout">
+        <section class="focus-card">
+          <div class="exercise-index"><span>動作 ${String(i + 1).padStart(2, '0')} / ${String(all.length).padStart(2, '0')}</span><span>${esc(s.date)}</span></div>
+          <h2 class="focus-heading">${esc(ex.name)}</h2>
+          <div class="focus-meta"><strong class="focus-dose">${esc(first.dose || `${ex.rows.length} 個記錄組`)}</strong><span>${icon('clock')}休息 ${time(first.restSeconds)}</span></div>
+          <details class="hints"><summary>動作提醒與來源</summary><p>${esc(first.prescriptionNote)}</p><p>${sourceLink(s.source)}</p></details>
+          ${priorResults}
+          <div class="set-table">${ex.rows.map((r, j) => rowFields(r, ex.indexes[j], true)).join('')}</div>
+          ${planEx?.recordHint ? `<p class="record-hint small">${esc(planEx.recordHint)}</p>` : ''}
+          <details class="hints"><summary>如何記錄 RIR？</summary><p>RIR 是組末估計還能完成幾下。空白代表未記錄，0 代表沒有餘力。勾選只標記完成，不會填入目標次數。</p></details>
+          <label class="exercise-notes" for="exercise-note">本動作備註<textarea id="exercise-note" maxlength="2000" data-exercise-note="${esc(ex.id)}" placeholder="器材替換、每側差異、動作感受">${esc(note)}</textarea></label>
+          <div class="training-footer">
+            <button class="secondary" data-action="previous" ${i === 0 ? 'disabled' : ''}>上一個動作</button>
+            ${i < all.length - 1 ? `<button data-action="next">下一個動作${icon('arrow')}</button>` : '<button data-action="finish">結束並查看紀錄</button>'}
+          </div>
+        </section>
+        <aside class="focus-aside">
+          <section class="clock-panel">
+            <div class="timer-inline"><div><span class="small">訓練時間</span><strong id="session-clock" class="timer-value"></strong></div><button class="secondary" aria-describedby="session-clock" data-action="toggle-session" id="session-clock-toggle"></button></div>
+            <p id="budget-copy" class="budget"></p>
+          </section>
+          ${outline}
+        </aside>
+      </div>
+      <section class="rest-dock" aria-label="休息倒數">
+        <div class="rest-label"><span class="small" id="rest-caption">休息倒數</span><strong id="rest-clock" class="timer-value"></strong></div>
+        <div class="rest-controls">
+          <label class="sr-only" for="rest-duration">休息秒數</label>
+          <select id="rest-duration">${[60, 90, 120, 180].concat([s.rest.duration]).filter((v, n, a) => a.indexOf(v) === n).sort((a, b) => a - b).map(n => `<option value="${n}" ${s.rest.duration === n ? 'selected' : ''}>${n} 秒</option>`).join('')}</select>
+          <button class="green" aria-describedby="rest-caption rest-clock" id="rest-toggle" data-action="toggle-rest"></button>
+          <button class="secondary" data-action="restart-rest" aria-label="重新倒數">${icon('reset')}<span>重新倒數</span></button>
+        </div>
+      </section>`;
+    updateProgress(s);
+    tick();
+  }
+  function updateProgress(s) {
+    const done = s.rows.filter(r => r.completed).length;
+    if (byId('progress-copy')) byId('progress-copy').textContent = `${done} / ${s.rows.length} 組`;
+    if (byId('progress-fill')) byId('progress-fill').style.width = `${100 * done / s.rows.length}%`;
+    const p = main.querySelector('[role="progressbar"]');
+    if (p) p.setAttribute('aria-valuenow', done);
+    const outline = main.querySelectorAll('[data-action="jump"]');
+    C.exercises(s).forEach((ex, i) => {
+      const button = outline[i];
+      if (button) button.innerHTML = `<strong>${String(i + 1).padStart(2, '0')}</strong><span>${esc(ex.name)}<br>${ex.rows.filter(r => r.completed).length} / ${ex.rows.length} 組</span>`;
+    });
+  }
+  function history() {
+    const list = [...sessions].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+    main.innerHTML = head('歷史紀錄', '每堂紀錄都會保留當天的課表、重量與次數。') +
+      (list.length ? `<section class="history-list">${list.map(sessionRow).join('')}</section>` : '<div class="empty">還沒有紀錄。完成一次訓練，或從資料備份頁匯入舊 JSON。</div>');
+  }
+  function historyDetail(id) {
+    const s = session(id);
+    if (!s) return missing();
+    activeId = id;
+    const all = C.exercises(s);
+    const done = s.rows.filter(r => r.completed).length;
+    main.innerHTML = `<a class="page-back" href="#history">返回歷史紀錄</a>` + head(esc(s.title), `${esc(s.date)} · ${done} / ${s.rows.length} 組 · ${s.status === 'draft' ? '進行中' : '已結束'}`, s.status === 'draft' ? `<a class="button" href="${routeLink('train', s.id)}">繼續訓練</a>` : '') +
+      `<section class="panel stack"><div class="row spread"><h2>這次訓練</h2><strong id="detail-clock" class="timer-value">${time(C.elapsed(s) / 1000)}</strong></div><label for="session-date">實際訓練日期<input id="session-date" type="date" value="${esc(s.date)}" ${s.status === 'completed' ? 'disabled' : ''}></label><p class="small muted">${esc(s.executionNote)}</p><label for="session-note">整堂訓練備註<textarea id="session-note" maxlength="20000" placeholder="睡眠、器材等待、疲勞與訓練感受">${esc(s.note)}</textarea></label><div class="data-actions"><button data-action="export-session" data-id="${esc(s.id)}">匯出這堂 JSON</button><button class="secondary" data-action="export-csv" data-id="${esc(s.id)}">匯出 CSV</button><button class="secondary" data-action="export-legacy" data-id="${esc(s.id)}">舊格式 JSON</button></div>${s.status === 'draft' ? '<button class="green" data-action="finish">結束這次訓練</button>' : ''}</section>` +
+      all.map(ex => `<section class="panel record-block"><h2>${esc(ex.name)}</h2><p class="small muted">${esc(ex.rows[0].weightMode)} · ${esc(ex.rows[0].repsMode)}</p>${ex.rows[0].actualNote ? `<p class="small warning">${esc(ex.rows[0].actualNote)}</p>` : ''}<div class="table-wrap"><table><caption class="sr-only">${esc(ex.name)} 各組表現</caption><thead><tr><th scope="col">組</th><th scope="col">kg</th><th scope="col">次數</th><th scope="col">RIR</th><th scope="col">狀態</th></tr></thead><tbody>${ex.rows.map(r => `<tr><th scope="row">${r.set}</th><td>${r.weight === '' ? '未填' : esc(r.weight)}</td><td>${r.reps === '' ? '未填' : esc(r.reps)}</td><td>${r.rir === '' ? '未填' : esc(r.rir)}</td><td>${r.completed ? '已完成' : '未完成'}</td></tr>`).join('')}</tbody></table></div></section>`).join('') +
+      `<p class="notice">紀錄依原始輸入呈現。不同器材、每手／總重量及超級組條件請分開比較。${sourceLink(s.source)}</p>`;
+    tick();
+  }
+  function backupView() {
+    main.innerHTML = head('資料備份', '備份包含全部場次和當時的課表。檔案只在本機處理。') +
+      `<div class="split"><section class="panel stack"><h2>匯出與還原</h2><p class="muted">目前 ${sessions.length} 堂紀錄。瀏覽器儲存可能被清除，匯出的 JSON 才是可攜備份。</p><button data-action="export-all">匯出全部備份</button><div><label for="import-file">匯入舊版紀錄或 V2 備份<input id="import-file" type="file" accept=".json,application/json"></label><p class="small muted">上限 5 MB。先預覽，再確認匯入。相同 ID 的不同內容會略過，保留此頁現有紀錄。</p></div><div id="import-preview"></div>${repo.canRecover ? '<button class="secondary" data-action="rebuild-storage">保留原始資料並重建儲存</button>' : ''}</section><section class="panel stack"><h2>使用與資料安全</h2><p class="small muted">資料只存在目前瀏覽器，沒有跨裝置自動同步。不同網站網址或不同瀏覽器的資料分開存放。</p><p class="small muted">iPhone「檔案」預覽可能無法操作 HTML。休息倒數回到前景時校正，沒有背景鬧鐘保證。</p><button class="secondary" data-action="recover">預覽上一次自動備份</button><button class="secondary" data-action="export-raw">匯出瀏覽器原始資料</button><button class="secondary" data-action="migrate">預覽同瀏覽器的舊頁紀錄</button></section></div>`;
+    if (pendingImport) previewImport();
+  }
+  function previewImport() {
+    if (!byId('import-preview')) return;
+    const m = C.mergeSessions(sessions, pendingImport);
+    byId('import-preview').innerHTML = `<div class="warning stack"><h3>匯入預覽</h3><p>新增 ${m.added} 堂，重複 ${m.duplicate} 堂，內容衝突 ${m.conflict} 堂。</p><p class="small">衝突資料不會覆寫。匯入中的計時會暫停在預覽時刻。</p><ul class="small">${pendingImport.slice(0, 20).map(s => `<li>${esc(s.date)} · ${esc(s.title)} · ${s.rows.length} 組</li>`).join('')}</ul><div class="row"><button data-action="confirm-import" ${m.added ? '' : 'disabled'}>確認新增 ${m.added} 堂</button><button class="secondary" data-action="cancel-import">取消</button></div></div>`;
+  }
+  function stageImport(raw) {
+    pendingImport = null;
+    if (byId('import-preview')) byId('import-preview').innerHTML = '';
+    const items = C.parseImport(raw, plans);
+    const now = Date.now();
+    items.forEach(s => {
+      C.pause(s, now);
+      s.rest.remaining = C.restRemaining(s, now);
+      s.rest.endsAt = null;
+    });
+    pendingImport = items;
+    if (location.hash !== '#backup') navigate('#backup');
+    else previewImport();
+  }
+  function download(filename, content, mime = 'application/json;charset=utf-8') {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    toast('已請求下載，請確認檔案已儲存。');
+  }
+  function tick() {
+    const s = session();
+    if (!s) return;
+    const elapsed = C.elapsed(s) / 1000;
+    if (byId('session-clock')) byId('session-clock').textContent = time(elapsed);
+    if (byId('detail-clock')) byId('detail-clock').textContent = time(elapsed);
+    if (byId('session-clock-toggle')) byId('session-clock-toggle').textContent = s.runningSince === null ? (s.elapsedMs ? '繼續計時' : '開始計時') : '暫停';
+    if (byId('budget-copy')) byId('budget-copy').textContent = elapsed <= 5400 ? `90 分鐘剩餘 ${time(5400 - elapsed)}` : `超時 ${time(elapsed - 5400)}`;
+    const remaining = C.restRemaining(s);
+    if (byId('rest-clock')) byId('rest-clock').textContent = time(remaining);
+    if (byId('rest-toggle')) byId('rest-toggle').textContent = s.rest.endsAt !== null && remaining > 0 ? '暫停' : remaining === 0 ? '再開始' : '開始休息';
+    if (byId('rest-caption')) byId('rest-caption').textContent = remaining === 0 ? '休息結束' : '休息倒數';
+  }
+  function render(moveFocus = true) {
+    main.className = '';
+    activeId = null;
+    const route = (location.hash || '#home').slice(1).split('/');
+    let id = '';
+    try { id = decodeURIComponent(route.slice(1).join('/')); } catch { /* 顯示找不到 */ }
+    currentRoute = location.hash || '#home';
+    document.querySelectorAll('[data-nav]').forEach(a => {
+      const selected = a.dataset.nav === (['plan', 'train'].includes(route[0]) ? 'home' : route[0] === 'session' ? 'history' : route[0]);
+      if (selected) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    if (route[0] === 'plan') planView(id);
+    else if (route[0] === 'train') train(id);
+    else if (route[0] === 'history') history();
+    else if (route[0] === 'session') historyDetail(id);
+    else if (route[0] === 'backup') backupView();
+    else home();
+    if (moveFocus) { main.focus({ preventScroll: true }); window.scrollTo({ top: 0 }); }
+  }
+  function finish(s) {
+    const missing = s.rows.filter(r => !r.completed).length;
+    const blank = s.rows.filter(r => r.completed && r.reps === '').length;
+    const message = missing || blank ? `有 ${missing} 組未完成、${blank} 組完成但未填次數。仍要結束這次訓練嗎？` : '結束這次訓練並保留全部紀錄？';
+    if (!window.confirm(message)) return;
+    C.pause(s);
+    s.status = 'completed';
+    s.rest.remaining = C.restRemaining(s);
+    s.rest.endsAt = null;
+    persist(s);
+    navigate(routeLink('session', s.id));
+  }
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[href^="#"]');
+    if (link?.getAttribute('href') === '#content') {
+      event.preventDefault();
+      main.focus();
+      return;
+    }
+    if (link && hasInvalid()) { event.preventDefault(); return; }
+    const button = event.target.closest('button[data-action]');
+    if (!button || button.disabled) return;
+    const action = button.dataset.action;
+    if (hasInvalid() && !action.startsWith('export')) return;
+    const s = session(button.dataset.id || activeId);
+    try {
+      if (action === 'start') {
+        const p = plans.find(p => p.id === button.dataset.plan);
+        if (sessions.length >= 1000) throw new Error('此版本最多保存 1000 堂場次，請先匯出備份');
+        const dateInput = byId('start-date');
+        const started = C.createSession(p, dateInput ? C.date(dateInput.value) : C.localDate());
+        started.runningSince = Date.now();
+        sessions.push(started);
+        persist(started);
+        navigate(routeLink('train', started.id));
+      } else if (action === 'view-session') navigate(routeLink('session', button.dataset.id));
+      else if (['previous', 'next', 'jump'].includes(action) && s) {
+        s.cursor = action === 'jump' ? Number(button.dataset.index) : s.cursor + (action === 'next' ? 1 : -1);
+        persist(s);
+        render();
+      } else if (action === 'toggle-session' && s) {
+        if (s.runningSince === null) s.runningSince = Date.now(); else C.pause(s);
+        persist(s); tick();
+      } else if (action === 'toggle-rest' && s) {
+        const left = C.restRemaining(s);
+        if (s.rest.endsAt !== null && left > 0) { s.rest.remaining = left; s.rest.endsAt = null; }
+        else { s.rest.remaining = left || s.rest.duration; s.rest.endsAt = Date.now() + s.rest.remaining * 1000; }
+        persist(s); tick();
+      } else if (action === 'restart-rest' && s) {
+        s.rest.remaining = s.rest.duration; s.rest.endsAt = Date.now() + s.rest.duration * 1000;
+        persist(s); tick();
+      } else if (action === 'finish' && s) finish(s);
+      else if (action === 'export-all') download(`健身跟練-全部備份-${C.localDate()}.json`, JSON.stringify(C.portableBackup(sessions), null, 2));
+      else if (action === 'export-session' && s) download(`${s.date}-${s.planId}-${s.id.slice(0, 8)}.json`, JSON.stringify({ kind: 'training-follow-session', schemaVersion: 2, session: C.snapshot(s) }, null, 2));
+      else if (action === 'export-legacy' && s) download(`${s.date}-${s.planId}-舊格式.json`, JSON.stringify(C.legacyExport(s), null, 2));
+      else if (action === 'export-csv' && s) download(`${s.date}-${s.planId}.csv`, C.csv(s), 'text/csv;charset=utf-8');
+      else if (action === 'confirm-import' && pendingImport) {
+        const m = C.mergeSessions(sessions, pendingImport);
+        sessions = m.sessions;
+        const ok = persist();
+        pendingImport = null;
+        backupView();
+        toast(ok ? `已新增 ${m.added} 堂紀錄` : '已載入記憶體，瀏覽器儲存失敗，請匯出全部備份');
+      } else if (action === 'cancel-import') { pendingImport = null; backupView(); }
+      else if (action === 'recover') stageImport(repo.recovery());
+      else if (action === 'export-raw') download(`健身跟練-瀏覽器原始資料-${C.localDate()}.json`, repo.raw() || '{}');
+      else if (action === 'rebuild-storage') {
+        if (!window.confirm('將先在此瀏覽器另外保留損壞的原始資料，再用目前畫面的紀錄重建儲存。建議先匯出原始資料。確定重建？')) return;
+        repo.rebuild(sessions);
+        storageStatus(true);
+        backupView();
+        toast('已保留損壞原始資料並重建儲存。');
+      }
+      else if (action === 'migrate') migrate();
+    } catch (e) { toast(e.message); }
+  });
+  document.addEventListener('input', event => {
+    const el = event.target;
+    const s = session();
+    if (!s) return;
+    if (el.dataset.row !== undefined && el.dataset.field !== 'completed') {
+      const i = Number(el.dataset.row), field = el.dataset.field;
+      const error = byId(`error-${i}`);
+      try {
+        if (el.validity && !el.validity.valid) throw new Error('請填有效的非負數字，次數和 RIR 使用整數');
+        s.rows[i][field] = C.number(el.value, field);
+        el.removeAttribute('aria-invalid');
+        const card = el.closest('[data-row-card]');
+        if (!card.querySelector('[aria-invalid="true"]')) error.textContent = '';
+        persist(s);
+      } catch (e) { el.setAttribute('aria-invalid', 'true'); error.textContent = e.message; }
+    } else if (el.dataset.exerciseNote) {
+      s.rows.filter(r => r.exerciseId === el.dataset.exerciseNote).forEach(r => { r.actualNote = el.value; });
+      persist(s);
+    } else if (el.id === 'session-note') { s.note = el.value; persist(s); }
+  });
+  document.addEventListener('change', async event => {
+    const el = event.target;
+    const s = session();
+    try {
+      if (el.id === 'import-file') {
+        const file = el.files?.[0];
+        if (!file) return;
+        if (file.size > 5000000) throw new Error('檔案過大，請使用 5 MB 以內的 JSON');
+        stageImport(await file.text());
+      } else if (el.dataset.field === 'completed' && s) {
+        if (hasInvalid()) { el.checked = s.rows[Number(el.dataset.row)].completed; return; }
+        const r = s.rows[Number(el.dataset.row)];
+        r.completed = el.checked;
+        const card = el.closest('[data-row-card]');
+        card.classList.toggle('complete', r.completed);
+        el.nextElementSibling.textContent = r.completed ? '已完成' : '完成此組';
+        if (r.completed) {
+          s.rest = { duration: r.restSeconds, remaining: r.restSeconds, endsAt: Date.now() + r.restSeconds * 1000 };
+          if (byId('rest-duration')) byId('rest-duration').value = String(r.restSeconds);
+          toast('已標記完成，休息倒數已開始。');
+        }
+        persist(s); updateProgress(s); tick();
+      } else if (el.id === 'rest-duration' && s) {
+        s.rest = { duration: Number(el.value), remaining: Number(el.value), endsAt: null };
+        persist(s); tick();
+      } else if (el.id === 'session-date' && s && s.status === 'draft') {
+        s.date = C.date(el.value); persist(s); render(false);
+      }
+    } catch (e) {
+      if (el.id === 'session-date' && s) el.value = s.date;
+      if (el.id === 'import-file') el.value = '';
+      toast(e.message);
+    }
+  });
+  function migrate() {
+    const imported = [];
+    for (const p of plans) {
+      const keys = p.id === 'lower-body' ? ['workout-2026-12-24-lower-body'] : ['workout-2026-12-22-upper-body', 'workout-2026-12-22-upper-body-v2'];
+      for (const key of keys) {
+        const raw = storage.getItem(key);
+        if (!raw) continue;
+        const old = JSON.parse(raw);
+        if (!old.inputs || !Object.values(old.inputs).some(x => x !== '' && x !== false && x !== null)) continue;
+        const oldClock = JSON.parse(storage.getItem(`${key}-timers`) || '{}');
+        const rows = p.exercises.flatMap(ex => Array.from({ length: ex.sets }, (_, i) => {
+          const get = field => old.inputs[`${ex.legacyId}-${i + 1}-${field}`];
+          return { date: p.date, block: ex.block, exercise: ex.name, set: i + 1, target: ex.reps, weight_kg: get('weight') ?? '', reps_completed: get('reps') ?? '', rir: get('rir') ?? '', completed: get('done') ?? false };
+        }));
+        const migrated = C.legacyToSession({ date: p.date, source: p.source, unit: 'kg', session_note: old.sessionNote || '', session_duration_seconds: Math.floor((Number(oldClock.sessionElapsedMs) || 0) / 1000), rows }, plans);
+        migrated.id = `browser-${C.hash(key + C.canonical(rows) + migrated.note)}`;
+        migrated.status = 'draft';
+        migrated.executionNote += ' 從舊頁自動儲存匯入。只保留已累積計時，不推定舊頁尚在執行的計時區間。';
+        imported.push(migrated);
+      }
+    }
+    if (!imported.length) { toast('此瀏覽器找不到有輸入的舊頁紀錄，可改匯入 JSON。'); return; }
+    stageImport(JSON.stringify(C.backup(imported)));
+  }
+  window.addEventListener('hashchange', () => {
+    if (hasInvalid()) { historyReplace(currentRoute); return; }
+    render();
+  });
+  function historyReplace(hash) { window.history.replaceState(null, '', hash); }
+  window.addEventListener('storage', event => {
+    if (event.key === window.TrainingStore.KEY || event.key === null) persist();
+  });
+  document.addEventListener('visibilitychange', tick);
+  window.addEventListener('pageshow', tick);
+  render(false);
+  if (!repo.blocked) persist(); else storageStatus(false);
+  setInterval(tick, 1000);
+})();
+
+</script>
 </body>
 </html>
