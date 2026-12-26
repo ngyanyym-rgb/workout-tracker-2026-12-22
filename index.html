@@ -320,6 +320,7 @@ html:has(.training-main) { scroll-padding-bottom: calc(124px + var(--bottom)); }
   border-top: 1px solid var(--line); background: #fffffffa;
   backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
 }
+
 .main-nav a { position: relative; min-width: 0; display: grid; place-content: center; justify-items: center; gap: 2px; text-decoration: none; color: var(--muted); font-size: 12px; font-weight: 650; }
 .main-nav svg { display: block; width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .main-nav a[aria-current] { color: var(--ink); }
@@ -461,6 +462,129 @@ html:has(.training-main) { scroll-padding-bottom: calc(124px + var(--bottom)); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+}
+
+/* V3 visual system */
+:root {
+  --paper: #f7f5f0;
+  --ink: #111315;
+  --muted: #555a56;
+  --wash: #eceae4;
+  --line: #d9d7d0;
+  --control: #8b8e89;
+  --lime: #ff6b35;
+  --positive: #18754f;
+  --shadow: 0 22px 70px rgba(17, 19, 21, .12);
+}
+body { background: var(--paper); }
+.app-header { background: rgba(247,245,240,.86); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); position: sticky; top: 0; z-index: 10; }
+.brand svg { color: var(--lime); }
+.brand, h1, h2, h3, .history-title { font-family: "Arial Narrow", "Helvetica Neue", "PingFang TC", sans-serif; }
+button, .button { border-radius: 12px; }
+button:hover, .button:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(17,19,21,.12); }
+.home { max-width: 1320px !important; }
+.eyebrow { color: var(--lime); font-size: 11px; font-weight: 850; letter-spacing: .18em; line-height: 1.3; margin-bottom: 10px; }
+.home-hero { min-height: 420px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(240px, .8fr); align-items: center; gap: 40px; overflow: hidden; margin: -10px 0 70px; padding: clamp(28px, 5vw, 68px); border-radius: 28px; background: radial-gradient(circle at 86% 22%, rgba(255,107,53,.42), transparent 28%), linear-gradient(122deg, #111315 0%, #252a2d 66%, #111315 100%); color: #f9f7f1; box-shadow: var(--shadow); }
+.hero-copy { max-width: 670px; position: relative; z-index: 1; }
+.hero-copy h1 { font-size: clamp(44px, 6vw, 78px); line-height: .94; letter-spacing: -.075em; margin: 0 0 24px; }
+.hero-copy h1 em { color: var(--lime); font-style: normal; }
+.hero-copy > p:not(.eyebrow) { color: #c9cbc7; max-width: 490px; font-size: 17px; }
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin-top: 30px; }
+.hero-primary { background: var(--lime); color: var(--ink); }
+.hero-text-link { color: #f9f7f1; font-size: 14px; }
+.hero-orbit { justify-self: center; width: min(280px, 70vw); aspect-ratio: 1; border: 1px solid rgba(255,255,255,.3); border-radius: 50%; display: grid; place-content: center; text-align: center; position: relative; transform: rotate(-12deg); }
+.hero-orbit::before, .hero-orbit::after { content: ""; position: absolute; inset: 14%; border: 1px solid rgba(255,255,255,.18); border-radius: 50%; }
+.hero-orbit::after { inset: 30%; border-color: rgba(255,107,53,.55); }
+.hero-orbit span { position: absolute; width: 10px; height: 10px; background: var(--lime); border-radius: 50%; box-shadow: 0 0 0 8px rgba(255,107,53,.14); }
+.hero-orbit span:nth-child(1) { top: 18%; right: 9%; }
+.hero-orbit span:nth-child(2) { bottom: 17%; left: 13%; background: #f9f7f1; }
+.hero-orbit span:nth-child(3) { top: 48%; left: 4%; background: #74b7ff; }
+.hero-orbit strong { font-size: 74px; line-height: .9; letter-spacing: -.08em; }
+.hero-orbit small { color: #c9cbc7; font-size: 12px; }
+.spotlight-section { margin-bottom: 64px; }
+.spotlight-section .section-head { align-items: end; }
+.spotlight-rail { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(280px, 38vw); gap: 18px; overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 4px 2px 18px; }
+.spotlight-rail::-webkit-scrollbar { display: none; }
+.spotlight-card { min-height: 360px; position: relative; overflow: hidden; border-radius: 20px; scroll-snap-align: start; isolation: isolate; background: #181b1d; color: #fff; box-shadow: 0 16px 35px rgba(17,19,21,.14); }
+.spotlight-card img, .spotlight-shade { position: absolute; inset: 0; width: 100%; height: 100%; }
+.spotlight-card img { object-fit: cover; object-position: center; z-index: -2; transition: transform .7s cubic-bezier(.2,.7,.3,1); }
+.spotlight-card:hover img { transform: scale(1.07); }
+.spotlight-shade { z-index: -1; background: linear-gradient(180deg, rgba(0,0,0,.1), rgba(0,0,0,.83) 78%); }
+.spotlight-copy { position: absolute; inset: auto 24px 24px; }
+.spotlight-kicker { color: var(--lime); font-size: 11px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
+.spotlight-copy h2 { font-size: clamp(34px, 4vw, 54px); letter-spacing: -.06em; margin: 8px 0; }
+.spotlight-copy p { color: #d8d9d5; font-size: 14px; margin-bottom: 18px; }
+.spotlight-copy button { background: #f9f7f1; color: var(--ink); min-height: 44px; padding: 9px 16px; }
+.rail-controls { display: flex; gap: 8px; }
+.icon-button { width: 44px; min-height: 44px; padding: 8px; border: 1px solid var(--line); background: transparent; color: var(--ink); }
+.icon-button .icon { width: 18px; }
+.rail-hint { color: var(--muted); font-size: 13px; margin-top: 3px; }
+.rail-hint span { color: var(--lime); font-size: 20px; vertical-align: -2px; }
+.quick-stats, .history-overview { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin: 32px 0 42px; background: var(--line); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+.quick-stats > div, .history-overview > div { background: var(--paper); padding: 22px 24px; min-height: 110px; display: grid; align-content: space-between; }
+.quick-stats span, .history-overview span, .briefing-grid span { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.quick-stats strong, .history-overview strong { font-size: 31px; letter-spacing: -.05em; }
+.quick-stats strong small, .history-overview strong small { color: var(--muted); font-size: 15px; }
+.history-overview { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(220px, 1.5fr); margin-top: 0; }
+.trend-card { grid-column: auto; }
+.trend-chart { height: 56px; display: flex; align-items: end; gap: 8px; }
+.trend-chart em { color: var(--muted); font-size: 12px; font-style: normal; }
+.trend-bar { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: end; gap: 4px; min-width: 20px; }
+.trend-bar span { display: block; min-height: 7px; border-radius: 4px 4px 0 0; background: linear-gradient(180deg, var(--lime), #c53e18); }
+.trend-bar small { color: var(--muted); font-size: 9px; text-align: center; }
+.briefing { margin-bottom: 26px; padding: 28px; border-radius: 20px; color: #f9f7f1; background: #17191b; box-shadow: var(--shadow); }
+.briefing-top { display: flex; align-items: start; justify-content: space-between; gap: 18px; }
+.briefing .eyebrow { margin-bottom: 8px; }
+.briefing h2 { font-size: 28px; }
+.briefing-top > strong { color: var(--lime); font-size: 56px; letter-spacing: -.08em; line-height: .8; }
+.briefing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin: 24px 0; background: rgba(255,255,255,.13); }
+.briefing-grid > div { background: #17191b; padding: 16px; display: grid; gap: 8px; }
+.briefing-grid span { color: #aaaead; }
+.briefing-grid strong { font-size: 24px; }
+.briefing-next { padding: 16px; border-left: 3px solid var(--lime); background: rgba(255,255,255,.06); color: #dedfda; }
+.briefing-next b { color: var(--lime); margin-right: 10px; }
+.briefing .muted { color: #aaaead; }
+.warmup-tools { display: grid; justify-items: end; gap: 12px; }
+.warmup-timer-button { min-height: 40px; padding: 7px 12px; border: 1px solid rgba(255,255,255,.34); background: rgba(255,255,255,.07); color: #fff; font-size: 12px; }
+.warmup-check-row { align-items: start !important; }
+.warmup-check { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; flex: 1; cursor: pointer; }
+.warmup-check input { position: absolute; opacity: 0; pointer-events: none; }
+.warmup-checkmark { flex: none; width: 20px; height: 20px; border: 1px solid #bfc4bc; border-radius: 5px; margin-top: 2px; position: relative; }
+.warmup-check input:checked + .warmup-checkmark { border-color: var(--lime); background: var(--lime); }
+.warmup-check input:checked + .warmup-checkmark::after { content: ""; position: absolute; left: 5px; top: 2px; width: 6px; height: 11px; border: solid var(--ink); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.warmup-check input:checked ~ .warmup-item-copy { opacity: .58; text-decoration: line-through; text-decoration-thickness: 1px; }
+.rest-dock { background: rgba(247,245,240,.94); border-color: rgba(17,19,21,.14); box-shadow: 0 16px 40px rgba(17,19,21,.16); }
+.rest-ring { width: 76px; height: 76px; border-radius: 50%; padding: 5px; background: conic-gradient(var(--lime) var(--rest-progress, 0deg), #d9d7d0 0); display: grid; place-items: center; }
+.rest-ring > div { width: 100%; height: 100%; border-radius: inherit; background: var(--paper); display: grid; place-content: center; text-align: center; }
+.rest-ring .small { font-size: 9px; }
+.rest-ring .timer-value { font-size: 19px; }
+[data-reveal] { opacity: 0; transform: translateY(18px); animation: reveal-in .65s cubic-bezier(.2,.7,.3,1) forwards; }
+@keyframes reveal-in { to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .001ms !important; transition-duration: .001ms !important; } [data-reveal] { opacity: 1; transform: none; } }
+@media (max-width: 700px) {
+  .plan-grid, .split { grid-template-columns: 1fr; }
+  .home-hero { min-height: 470px; grid-template-columns: 1fr; gap: 18px; margin-top: -10px; margin-bottom: 44px; border-radius: 22px; padding: 28px 22px; }
+  .hero-copy h1 { font-size: clamp(40px, 11vw, 58px); }
+  .hero-copy > p:not(.eyebrow) { font-size: 15px; }
+  .hero-orbit { width: 150px; justify-self: end; margin-top: -20px; }
+  .hero-orbit strong { font-size: 44px; }
+  .spotlight-section { margin-bottom: 42px; }
+  .spotlight-rail { grid-auto-columns: minmax(278px, 82vw); }
+  .spotlight-card { min-height: 330px; }
+  .quick-stats, .history-overview { grid-template-columns: repeat(2, 1fr); }
+  .quick-stats > div:last-child { grid-column: 1 / -1; }
+  .history-overview .trend-card { grid-column: 1 / -1; }
+  .briefing { padding: 22px 18px; }
+  .briefing-top > strong { font-size: 44px; }
+  .briefing-grid { grid-template-columns: 1fr; }
+  .warmup-head { display: block; }
+  .warmup-tools { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; }
+  .rest-dock { gap: 10px; padding: 10px 12px; }
+  .rest-ring { width: 62px; height: 62px; }
+  .rest-ring .timer-value { font-size: 16px; }
+  .rest-controls { gap: 5px; }
+  .rest-controls button { padding-inline: 9px; }
+  .rest-controls button:last-child span { display: none; }
 }
 
 </style>
@@ -1375,6 +1499,8 @@ window.TrainingPlans = [
   let toastTimeout;
   let currentRoute = '';
   let activeId = null;
+  let warmupRunningSince = null;
+  let warmupElapsed = 0;
   function toast(message) {
     clearTimeout(toastTimeout);
     byId('toast').textContent = message;
@@ -1418,8 +1544,16 @@ window.TrainingPlans = [
   }
   function warmupMarkup(warmup, compact = false) {
     if (!warmup) return '';
-    const body = `<div class="warmup-head"><div><p class="small warmup-label">訓練前</p><h2>${esc(warmup.title)}</h2><p>${esc(warmup.intro)}</p></div><strong class="warmup-duration">${esc(warmup.duration)}</strong></div>
-      <div class="warmup-phases">${warmup.phases.map((phase, phaseIndex) => `<section class="warmup-phase"><div class="warmup-phase-head"><h3><span>${String(phaseIndex + 1).padStart(2, '0')}</span>${esc(phase.name)}</h3><strong>${esc(phase.duration)}</strong></div><ul>${phase.items.map(item => `<li><div class="warmup-item-copy"><strong>${esc(item.name)}</strong><span>${esc(item.dose)}</span>${item.note ? `<p>${esc(item.note)}</p>` : ''}</div>${tutorialLink(item)}</li>`).join('')}</ul></section>`).join('')}</div>`;
+    const key = `training-follow-v3-warmup-${warmup.title}`;
+    let saved = [];
+    try { saved = JSON.parse(localStorage.getItem(key) || '[]'); } catch {}
+    let itemNo = 0;
+    const items = phase => phase.items.map(item => {
+      const index = itemNo++;
+      return `<li class="warmup-check-row"><label class="warmup-check"><input type="checkbox" data-warmup-check="${esc(key)}" data-warmup-index="${index}" ${saved[index] ? 'checked' : ''}><span class="warmup-checkmark" aria-hidden="true"></span><span class="warmup-item-copy"><strong>${esc(item.name)}</strong><span>${esc(item.dose)}</span>${item.note ? `<p>${esc(item.note)}</p>` : ''}</span></label>${tutorialLink(item)}</li>`;
+    });
+    const body = `<div class="warmup-head"><div><p class="small warmup-label">訓練前</p><h2>${esc(warmup.title)}</h2><p>${esc(warmup.intro)}</p></div><div class="warmup-tools"><strong class="warmup-duration">${esc(warmup.duration)}</strong><button class="warmup-timer-button" data-action="warmup-timer" type="button"><span id="warmup-timer">開始熱身計時</span></button></div></div>
+      <div class="warmup-phases">${warmup.phases.map((phase, phaseIndex) => `<section class="warmup-phase"><div class="warmup-phase-head"><h3><span>${String(phaseIndex + 1).padStart(2, '0')}</span>${esc(phase.name)}</h3><strong>${esc(phase.duration)}</strong></div><ul>${items(phase).join('')}</ul></section>`).join('')}</div>`;
     return compact ? `<details class="warmup-panel warmup-compact" open><summary><span>訓練前熱身</span><strong>${esc(warmup.duration)}</strong></summary>${body}</details>` : `<section class="warmup-panel">${body}</section>`;
   }
   const art = {
@@ -1432,7 +1566,8 @@ window.TrainingPlans = [
     clock: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2',
     calendar: 'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16',
     play: 'M6 4v16l13-8z',
-    reset: 'M3 5v5h5M3 10a9 9 0 1 1 1.2 7'
+    reset: 'M3 5v5h5M3 10a9 9 0 1 1 1.2 7',
+    'arrow-left': 'M20 12H4m7 7-7-7 7-7'
   };
   function icon(name) {
     return `<svg class="icon ${name}" viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[name]}"></path></svg>`;
@@ -1475,13 +1610,18 @@ window.TrainingPlans = [
   }
   function home() {
     const drafts = sessions.filter(s => s.status === 'draft').sort((a, b) => b.updatedAt - a.updatedAt);
-    const last = sessions.filter(s => s.status === 'completed').sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt)[0];
+    const completed = sessions.filter(s => s.status === 'completed').sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+    const last = completed[0];
+    const totalSets = sessions.reduce((sum, s) => sum + s.rows.length, 0);
+    const doneSets = sessions.reduce((sum, s) => sum + s.rows.filter(r => r.completed).length, 0);
     const today = new Date().toLocaleDateString('zh-TW', { month: 'long', day: 'numeric', weekday: 'long' });
+    const spotlight = plans.map((p, index) => { const sets = p.exercises.reduce((sum, e) => sum + e.sets, 0); return `<article class="plan-card spotlight-card" data-rail-card="${index}"><img class="cover" src="${embeddedCovers[art[p.id].file.includes('.') ? art[p.id].file : `${art[p.id].file}.jpg`]}" alt=""><div class="spotlight-shade"></div><div class="spotlight-copy"><span class="spotlight-kicker">${String(index + 1).padStart(2, '0')} / ${esc(art[p.id].label)}</span><h2>${esc(p.title)}</h2><p class="plan-meta">${esc(p.estimate.split('，')[0])} · ${p.exercises.length} 個動作 · ${sets} 組 · 熱身 ${esc(p.warmup?.duration || '待安排')}</p><div class="plan-actions"><button data-action="start" data-plan="${p.id}">立即開始 ${icon('arrow')}</button><a class="plan-link" href="${routeLink('plan', p.id)}">查看安排 ${icon('arrow')}</a></div><span class="sr-only">${p.exercises.map(e => e.name).join(' · ')}</span></div></article>`; }).join('');
     main.className = 'home';
-    main.innerHTML = `<div class="home-head"><h1>我的課表</h1><time datetime="${C.localDate()}">${icon('calendar')}${esc(today)}</time></div>
-      ${drafts.length ? `<section class="resume"><h2>繼續訓練</h2>${drafts.map(sessionRow).join('')}</section>` : ''}
-      <div class="plan-grid">${plans.map(planCard).join('')}</div>
-      ${last ? `<section class="recent"><div class="section-head"><h2>最近訓練</h2><a href="#history">全部紀錄${icon('arrow')}</a></div>${sessionRow(last)}</section>` : ''}
+    main.innerHTML = `<section class="home-hero" data-reveal><div class="hero-copy"><p class="eyebrow">TRAIN WITH INTENT</p><h1>今天的訓練，<br><em>由你掌握節奏。</em></h1><p>四日循環的每一次紀錄都留在你的工作台，從熱身、第一組到練後 briefing，清楚知道下一步。</p><div class="hero-actions"><a class="button hero-primary" href="#${drafts[0] ? `train/${encodeURIComponent(drafts[0].id)}` : 'focus'}">${drafts.length ? '繼續上次訓練' : '選擇今日課表'} ${icon('arrow')}</a><a class="hero-text-link" href="#history">查看訓練趨勢</a></div></div><div class="hero-orbit" aria-hidden="true"><span></span><span></span><span></span><strong>${completed.length || '—'}</strong><small>完成堂數</small></div></section>
+      <section id="focus" class="spotlight-section" data-reveal><div class="section-head"><div><p class="eyebrow">YOUR ROTATION</p><h2>選擇今天的焦點</h2></div><div class="rail-controls"><button class="icon-button" data-action="rail-prev" aria-label="上一份課表">${icon('arrow-left')}</button><button class="icon-button" data-action="rail-next" aria-label="下一份課表">${icon('arrow')}</button></div></div><div class="spotlight-rail">${spotlight}</div><p class="rail-hint">左右滑動探索課表 <span>→</span></p></section>
+      ${drafts.length ? `<section class="resume" data-reveal><div class="section-head"><div><p class="eyebrow">IN PROGRESS</p><h2>繼續你的節奏</h2></div></div>${drafts.map(sessionRow).join('')}</section>` : ''}
+      <section class="quick-stats" data-reveal><div><span>完成堂數</span><strong>${completed.length}</strong></div><div><span>完成組數</span><strong>${doneSets}<small> / ${totalSets || 0}</small></strong></div><div><span>目前循環</span><strong>上肢 · 下肢 · 全身</strong></div></section>
+      ${last ? `<section class="recent" data-reveal><div class="section-head"><div><p class="eyebrow">LATEST SESSION</p><h2>最近訓練</h2></div><a href="#history">全部紀錄${icon('arrow')}</a></div>${sessionRow(last)}</section>` : ''}
       <p class="notice">紀錄只存在此瀏覽器。換裝置或清除資料前，請先<a href="#backup">匯出備份</a>。</p>`;
   }
   function planView(id) {
@@ -1554,7 +1694,7 @@ window.TrainingPlans = [
         </aside>
       </div>
       <section class="rest-dock" aria-label="休息倒數">
-        <div class="rest-label"><span class="small" id="rest-caption">休息倒數</span><strong id="rest-clock" class="timer-value"></strong></div>
+        <div class="rest-ring" id="rest-ring"><div><span class="small" id="rest-caption">休息倒數</span><strong id="rest-clock" class="timer-value"></strong></div></div>
         <div class="rest-controls">
           <label class="sr-only" for="rest-duration">休息秒數</label>
           <select id="rest-duration">${[60, 90, 120, 180].concat([s.rest.duration]).filter((v, n, a) => a.indexOf(v) === n).sort((a, b) => a - b).map(n => `<option value="${n}" ${s.rest.duration === n ? 'selected' : ''}>${n} 秒</option>`).join('')}</select>
@@ -1579,8 +1719,23 @@ window.TrainingPlans = [
   }
   function history() {
     const list = [...sessions].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+    const completed = list.filter(s => s.status === 'completed');
+    const done = completed.reduce((sum, s) => sum + s.rows.filter(r => r.completed).length, 0);
+    const total = completed.reduce((sum, s) => sum + s.rows.length, 0);
+    const bars = completed.slice(0, 6).reverse().map(s => `<div class="trend-bar" title="${esc(s.date)}"><span style="height:${Math.max(12, Math.round(s.rows.filter(r => r.completed).length / Math.max(1, s.rows.length) * 100))}%"></span><small>${esc(s.date.slice(5))}</small></div>`).join('');
     main.innerHTML = head('歷史紀錄', '每堂紀錄都會保留當天的課表、重量與次數。') +
+      `<section class="history-overview" data-reveal><div><span>完成堂數</span><strong>${completed.length}</strong></div><div><span>完成組數</span><strong>${done} <small>/ ${total || 0}</small></strong></div><div><span>完成率</span><strong>${total ? Math.round(done / total * 100) : 0}%</strong></div><div class="trend-card"><span>最近六堂完成率</span><div class="trend-chart">${bars || '<em>完成一堂訓練後會出現趨勢</em>'}</div></div></section>` +
       (list.length ? `<section class="history-list">${list.map(sessionRow).join('')}</section>` : '<div class="empty">還沒有紀錄。完成一次訓練，或從資料備份頁匯入舊 JSON。</div>');
+  }
+
+  function briefingMarkup(s) {
+    const done = s.rows.filter(r => r.completed).length;
+    const total = s.rows.length || 1;
+    const filled = s.rows.filter(r => r.completed && r.reps !== '').length;
+    const pct = Math.round(done / total * 100);
+    const missing = total - done;
+    const next = missing ? `還有 ${missing} 組未完成，下次先確認時間與休息安排。` : (filled < done ? '大部分組次已完成，下一次記得補齊次數，方便比較進步。' : '紀錄完整，可以把重量、次數與 RIR 一起帶入下一次比較。');
+    return `<section class="briefing" data-reveal><div class="briefing-top"><div><p class="eyebrow">POST-SESSION BRIEFING</p><h2>這堂訓練的重點</h2></div><strong>${pct}%</strong></div><div class="briefing-grid"><div><span>完成組數</span><strong>${done} / ${total}</strong></div><div><span>已填次數</span><strong>${filled} 組</strong></div><div><span>訓練時間</span><strong>${time(C.elapsed(s) / 1000)}</strong></div></div><p class="briefing-next"><b>下一步</b>${esc(next)}</p><p class="small muted">這是工作台根據本堂輸入產生的摘要。你把 JSON 傳給我後，我會再做完整訓練 briefing。</p></section>`;
   }
   function historyDetail(id) {
     const s = session(id);
@@ -1589,6 +1744,7 @@ window.TrainingPlans = [
     const all = C.exercises(s);
     const done = s.rows.filter(r => r.completed).length;
     main.innerHTML = `<a class="page-back" href="#history">返回歷史紀錄</a>` + head(esc(s.title), `${esc(s.date)} · ${done} / ${s.rows.length} 組 · ${s.status === 'draft' ? '進行中' : '已結束'}`, s.status === 'draft' ? `<a class="button" href="${routeLink('train', s.id)}">繼續訓練</a>` : '') +
+      (s.status === 'completed' ? briefingMarkup(s) : '') +
       `<section class="panel stack"><div class="row spread"><h2>這次訓練</h2><strong id="detail-clock" class="timer-value">${time(C.elapsed(s) / 1000)}</strong></div><label for="session-date">實際訓練日期<input id="session-date" type="date" value="${esc(s.date)}" ${s.status === 'completed' ? 'disabled' : ''}></label><p class="small muted">${esc(s.executionNote)}</p><label for="session-note">整堂訓練備註<textarea id="session-note" maxlength="20000" placeholder="睡眠、器材等待、疲勞與訓練感受">${esc(s.note)}</textarea></label><div class="data-actions"><button data-action="export-session" data-id="${esc(s.id)}">匯出這堂 JSON</button><button class="secondary" data-action="export-csv" data-id="${esc(s.id)}">匯出 CSV</button><button class="secondary" data-action="export-legacy" data-id="${esc(s.id)}">舊格式 JSON</button></div>${s.status === 'draft' ? '<button class="green" data-action="finish">結束這次訓練</button>' : ''}</section>` +
       all.map(ex => `<section class="panel record-block"><h2>${esc(ex.name)}</h2><p class="small muted">${esc(ex.rows[0].weightMode)} · ${esc(ex.rows[0].repsMode)}</p>${ex.rows[0].actualNote ? `<p class="small warning">${esc(ex.rows[0].actualNote)}</p>` : ''}<div class="table-wrap"><table><caption class="sr-only">${esc(ex.name)} 各組表現</caption><thead><tr><th scope="col">組</th><th scope="col">kg</th><th scope="col">次數</th><th scope="col">RIR</th><th scope="col">狀態</th></tr></thead><tbody>${ex.rows.map(r => `<tr><th scope="row">${r.set}</th><td>${r.weight === '' ? '未填' : esc(r.weight)}</td><td>${r.reps === '' ? '未填' : esc(r.reps)}</td><td>${r.rir === '' ? '未填' : esc(r.rir)}</td><td>${r.completed ? '已完成' : '未完成'}</td></tr>`).join('')}</tbody></table></div></section>`).join('') +
       `<p class="notice">紀錄依原始輸入呈現。不同器材、每手／總重量及超級組條件請分開比較。${sourceLink(s.source)}</p>`;
@@ -1642,6 +1798,14 @@ window.TrainingPlans = [
     if (byId('rest-clock')) byId('rest-clock').textContent = time(remaining);
     if (byId('rest-toggle')) byId('rest-toggle').textContent = s.rest.endsAt !== null && remaining > 0 ? '暫停' : remaining === 0 ? '再開始' : '開始休息';
     if (byId('rest-caption')) byId('rest-caption').textContent = remaining === 0 ? '休息結束' : '休息倒數';
+    const ring = byId('rest-ring');
+    if (ring && s.rest.duration) {
+      const angle = `${Math.max(0, Math.min(1, remaining / s.rest.duration)) * 360}deg`;
+      if (ring.style && typeof ring.style.setProperty === 'function') ring.style.setProperty('--rest-progress', angle);
+      else if (ring.style) ring.style.background = `conic-gradient(var(--lime) ${angle}, #d9d7d0 0)`;
+    }
+    const warmupTimer = byId('warmup-timer');
+    if (warmupTimer) { const elapsed = warmupElapsed + (warmupRunningSince ? (Date.now() - warmupRunningSince) / 1000 : 0); warmupTimer.textContent = warmupRunningSince ? `熱身 ${time(elapsed)}` : elapsed ? `繼續熱身 ${time(elapsed)}` : '開始熱身計時'; }
   }
   function render(moveFocus = true) {
     main.className = '';
@@ -1713,6 +1877,13 @@ window.TrainingPlans = [
       } else if (action === 'restart-rest' && s) {
         s.rest.remaining = s.rest.duration; s.rest.endsAt = Date.now() + s.rest.duration * 1000;
         persist(s); tick();
+      } else if (action === 'warmup-timer') {
+        if (warmupRunningSince) { warmupElapsed += (Date.now() - warmupRunningSince) / 1000; warmupRunningSince = null; }
+        else warmupRunningSince = Date.now();
+        tick();
+      } else if (action === 'rail-next' || action === 'rail-prev') {
+        const rail = document.querySelector('.spotlight-rail');
+        if (rail) rail.scrollBy({ left: (action === 'rail-next' ? 1 : -1) * Math.min(rail.clientWidth * .82, 520), behavior: 'smooth' });
       } else if (action === 'finish' && s) finish(s);
       else if (action === 'export-all') download(`健身跟練-全部備份-${C.localDate()}.json`, JSON.stringify(C.portableBackup(sessions), null, 2));
       else if (action === 'export-session' && s) download(`${s.date}-${s.planId}-${s.id.slice(0, 8)}.json`, JSON.stringify({ kind: 'training-follow-session', schemaVersion: 2, session: C.snapshot(s) }, null, 2));
@@ -1767,6 +1938,11 @@ window.TrainingPlans = [
         if (!file) return;
         if (file.size > 5000000) throw new Error('檔案過大，請使用 5 MB 以內的 JSON');
         stageImport(await file.text());
+      } else if (el.dataset.warmupCheck) {
+        let state = []; try { state = JSON.parse(localStorage.getItem(el.dataset.warmupCheck) || '[]'); } catch {}
+        state[Number(el.dataset.warmupIndex)] = el.checked;
+        localStorage.setItem(el.dataset.warmupCheck, JSON.stringify(state));
+        toast(el.checked ? '熱身項目已完成' : '已取消熱身項目');
       } else if (el.dataset.field === 'completed' && s) {
         if (hasInvalid()) { el.checked = s.rows[Number(el.dataset.row)].completed; return; }
         const r = s.rows[Number(el.dataset.row)];
@@ -1832,6 +2008,10 @@ window.TrainingPlans = [
   document.addEventListener('visibilitychange', tick);
   window.addEventListener('pageshow', tick);
   render(false);
+  if ('IntersectionObserver' in window) {
+    const reveal = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('is-visible'); reveal.unobserve(entry.target); } }), { threshold: .08 });
+    document.querySelectorAll('[data-reveal]').forEach(el => reveal.observe(el));
+  }
   if (!repo.blocked) persist(); else storageStatus(false);
   setInterval(tick, 1000);
 })();
